@@ -13,6 +13,8 @@ import {
     ArrowRight,
     MapPin,
     AlertTriangle,
+    Calculator,
+    Check,
 } from 'lucide-vue-next';
 
 const props = defineProps({
@@ -105,10 +107,12 @@ const submitCheckout = () => {
         <Head title="Checkout Pesanan Tamu - MATERIALKU" />
 
         <div class="bg-white border-b border-slate-200 py-8">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
                 <div class="max-w-2xl">
                     <div class="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider mb-1">
                         <Link :href="route('home')" class="hover:underline">Beranda</Link>
+                        <span>/</span>
+                        <Link :href="route('cart.index')" class="hover:underline">Keranjang</Link>
                         <span>/</span>
                         <span>Checkout</span>
                     </div>
@@ -116,8 +120,30 @@ const submitCheckout = () => {
                         Checkout Pesanan Tamu
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                        Tanpa perlu membuat akun. Cukup isi nama, nomor WhatsApp aktif, dan alamat pengantaran armada.
+                        Tanpa perlu membuat akun. Isi data penerima, tandai titik lokasi pengiriman pada peta GIS (maks. {{ shippingConfig?.max_order_distance_km ?? 25 }} km), lalu lanjutkan ke WhatsApp.
                     </p>
+                </div>
+
+                <!-- 3-Step Checkout Progress Bar -->
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                    <div class="flex items-center justify-between max-w-2xl mx-auto text-xs">
+                        <Link :href="route('cart.index')" class="flex items-center gap-2.5 text-tertiary-700 font-bold">
+                            <span class="w-7 h-7 rounded-full bg-tertiary-600 text-white flex items-center justify-center">
+                                <Check class="w-3.5 h-3.5" />
+                            </span>
+                            <span class="hidden sm:inline">1. Keranjang</span>
+                        </Link>
+                        <div class="flex-1 h-0.5 bg-primary/40 mx-3"></div>
+                        <div class="flex items-center gap-2.5 text-secondary-900 font-bold">
+                            <span class="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center">2</span>
+                            <span>2. Lokasi &amp; Pengiriman</span>
+                        </div>
+                        <div class="flex-1 h-0.5 bg-slate-200 mx-3"></div>
+                        <div class="flex items-center gap-2.5 text-slate-400 font-semibold">
+                            <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center">3</span>
+                            <span class="hidden sm:inline">3. Konfirmasi WA</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -292,8 +318,9 @@ const submitCheckout = () => {
                                 <div class="text-slate-500 text-[11px]">
                                     {{ item.quantity }} {{ item.sale_unit }} × {{ formatRupiah(item.price) }}
                                 </div>
-                                <div v-if="item.calculation_snapshot" class="text-[10px] text-primary font-semibold">
-                                    💡 Dari kalkulator proyek
+                                <div v-if="item.calculation_snapshot" class="text-[10px] text-primary font-semibold inline-flex items-center gap-1">
+                                    <Calculator class="w-3 h-3" />
+                                    <span>Dari kalkulator proyek</span>
                                 </div>
                             </div>
 

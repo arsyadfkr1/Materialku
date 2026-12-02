@@ -292,7 +292,7 @@ const statusOptions = [
                             </div>
                         </div>
                         <p class="text-2xl font-black text-amber-600">{{ stats?.menunggu_konfirmasi || 0 }}</p>
-                        <p class="text-[11px] text-amber-600 font-semibold mt-1">⚡ Perlu tindakan</p>
+                        <p class="text-[11px] text-amber-600 font-semibold mt-1">Perlu tindakan</p>
                     </div>
 
                     <!-- Diproses -->

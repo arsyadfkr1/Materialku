@@ -86,83 +86,98 @@ function waLink(message = '') {
 }
 
 const operasionalHours = [
-    { day: 'Senin – Jumat', hours: '07.00 – 17.00 WIB', open: true },
-    { day: 'Sabtu', hours: '07.00 – 15.00 WIB', open: true },
-    { day: 'Minggu & Hari Libur', hours: 'Tutup', open: false },
+    { day: 'Senin – Sabtu', hours: '07.30 – 17.00 WIB', open: true },
+    { day: 'Minggu', hours: '08.00 – 14.00 WIB', open: true },
 ];
 </script>
 
 <template>
-    <Head title="Hubungi Toko – Web GIS MATERIALKU" />
-    <PublicLayout>
-        <!-- ===== HERO SECTION ===== -->
-        <section class="bg-gradient-to-br from-orange-50 via-white to-slate-50 py-16 border-b border-slate-100">
-            <div class="max-w-5xl mx-auto px-4 text-center">
-                <span class="inline-block text-primary font-semibold text-sm uppercase tracking-widest mb-3">
-                    Kami Siap Membantu
-                </span>
-                <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-4">
-                    Hubungi Toko & Pemetaan Lokasi
-                </h1>
-                <p class="text-slate-500 text-lg max-w-2xl mx-auto">
-                    Ada pertanyaan soal produk, harga grosir, atau pemesanan? Tim
-                    <span class="font-semibold text-slate-700">{{ setting?.store_name ?? 'TB. Mandiri Sejahtera Abadi' }}</span>
-                    siap melayani Anda.
-                </p>
-                <!-- CTA WhatsApp besar -->
-                <a
-                    :href="waLink()"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="mt-8 inline-flex items-center gap-3 bg-green-500 hover:bg-green-600 text-white font-bold px-8 py-4 rounded-xl shadow-lg transition-all hover:scale-105 text-lg"
-                >
-                    <MessageCircle class="w-6 h-6" />
-                    Chat via WhatsApp
-                </a>
+    <Head title="Hubungi Toko & Peta Zona Per Km – MATERIALKU" />
+    <PublicLayout :setting="setting">
+        <!-- ===== HERO HEADER ===== -->
+        <section class="bg-white py-10 sm:py-12 border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <nav class="flex items-center gap-2 text-xs text-slate-500 mb-5">
+                    <Link :href="route('home')" class="hover:text-primary transition font-medium">Beranda</Link>
+                    <span>/</span>
+                    <span class="text-secondary-900 font-semibold">Hubungi Toko &amp; Peta GIS</span>
+                </nav>
+
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <span class="inline-block px-3 py-1 rounded-full bg-primary-50 text-primary-700 font-headline font-bold text-xs uppercase tracking-wider mb-3">
+                            LAYANAN PELANGGAN &amp; PEMETAAN ZONA
+                        </span>
+                        <h1 class="font-headline font-extrabold text-3xl sm:text-4xl text-secondary-900 tracking-tight mb-3">
+                            Hubungi Toko &amp; Peta Zona Per Km
+                        </h1>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            Konsultasikan stok, harga grosir, serta cek estimasi jarak dan ongkos kirim per kilometer dari gudang <span class="font-semibold text-secondary-900">{{ setting?.store_name ?? 'TB. Mandiri Sejahtera Abadi' }}</span>.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                        <a
+                            :href="waLink()"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2.5 bg-tertiary-600 hover:bg-tertiary-500 text-white font-headline font-bold px-6 py-3.5 rounded-xl shadow-md transition text-sm"
+                        >
+                            <MessageCircle class="w-5 h-5" />
+                            <span>Chat Admin WhatsApp</span>
+                        </a>
+                        <button
+                            type="button"
+                            @click="scrollToGis"
+                            class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-secondary-900 border border-slate-300 font-headline font-bold px-5 py-3.5 rounded-xl transition text-sm"
+                        >
+                            <MapPin class="w-4 h-4 text-primary" />
+                            <span>Cek Jarak di Peta</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </section>
 
         <!-- ===== INFO CARDS ===== -->
-        <section class="max-w-5xl mx-auto px-4 py-14">
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
                 <!-- Alamat -->
-                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-7 flex flex-col gap-4 hover:shadow-md transition">
-                    <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
-                        <MapPin class="w-6 h-6 text-primary" />
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 flex flex-col gap-4">
+                    <div class="w-11 h-11 bg-primary-50 rounded-xl flex items-center justify-center">
+                        <MapPin class="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                        <h3 class="font-bold text-slate-800 text-lg mb-1">Alamat Toko & Gudang</h3>
-                        <p class="text-slate-600 text-sm leading-relaxed">
+                        <h3 class="font-headline font-bold text-secondary-900 text-base mb-1">Alamat Toko &amp; Gudang</h3>
+                        <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
                             {{ setting?.store_address ?? 'Jl. Soekarno-Hatta No. 88, By Pass, Kota Bandar Lampung' }}
                         </p>
                     </div>
                     <button
                         @click="scrollToGis"
-                        class="inline-flex items-center gap-1 text-primary text-sm font-semibold hover:underline mt-auto cursor-pointer"
+                        class="inline-flex items-center gap-1 text-primary text-xs font-bold hover:underline mt-auto cursor-pointer"
                     >
-                        Lihat di Peta Zona Per Km
+                        <span>Lihat di Peta Zona Per Km</span>
                         <ArrowRight class="w-4 h-4" />
                     </button>
                 </div>
 
                 <!-- Jam Operasional -->
-                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-7 flex flex-col gap-4 hover:shadow-md transition">
-                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                        <Clock class="w-6 h-6 text-blue-600" />
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 flex flex-col gap-4">
+                    <div class="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center">
+                        <Clock class="w-5 h-5 text-blue-600" />
                     </div>
                     <div>
-                        <h3 class="font-bold text-slate-800 text-lg mb-3">Jam Operasional</h3>
+                        <h3 class="font-headline font-bold text-secondary-900 text-base mb-3">Jam Operasional</h3>
                         <ul class="space-y-2">
                             <li
                                 v-for="item in operasionalHours"
                                 :key="item.day"
-                                class="flex justify-between items-center text-sm"
+                                class="flex justify-between items-center text-xs sm:text-sm"
                             >
                                 <span class="text-slate-600">{{ item.day }}</span>
-                                <span
-                                    :class="item.open ? 'text-green-600 font-semibold' : 'text-red-400 font-semibold'"
-                                >
+                                <span class="text-tertiary-700 font-semibold tabular-nums">
                                     {{ item.hours }}
                                 </span>
                             </li>
@@ -171,35 +186,35 @@ const operasionalHours = [
                 </div>
 
                 <!-- Kontak Langsung -->
-                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-7 flex flex-col gap-4 hover:shadow-md transition">
-                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                        <Phone class="w-6 h-6 text-green-600" />
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 flex flex-col gap-4">
+                    <div class="w-11 h-11 bg-tertiary-50 rounded-xl flex items-center justify-center">
+                        <Phone class="w-5 h-5 text-tertiary-600" />
                     </div>
                     <div>
-                        <h3 class="font-bold text-slate-800 text-lg mb-3">Kontak Langsung</h3>
-                        <div class="space-y-3">
+                        <h3 class="font-headline font-bold text-secondary-900 text-base mb-3">Kontak Langsung</h3>
+                        <div class="space-y-2.5">
                             <a
                                 :href="waLink()"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="flex items-center gap-3 p-3 bg-green-50 rounded-xl hover:bg-green-100 transition group"
+                                class="flex items-center gap-3 p-3 bg-tertiary-50 rounded-xl hover:bg-tertiary-100/70 transition group border border-tertiary-200/60"
                             >
-                                <MessageCircle class="w-5 h-5 text-green-600 shrink-0" />
+                                <MessageCircle class="w-4 h-4 text-tertiary-600 shrink-0" />
                                 <div>
-                                    <p class="text-xs text-slate-500 leading-none mb-1">WhatsApp CS</p>
-                                    <p class="font-semibold text-slate-800 text-sm group-hover:text-green-700">
+                                    <p class="text-[11px] text-slate-500 leading-none mb-1">WhatsApp CS</p>
+                                    <p class="font-semibold text-secondary-900 text-xs sm:text-sm tabular-nums">
                                         +{{ setting?.store_whatsapp ?? '6281234567890' }}
                                     </p>
                                 </div>
                             </a>
                             <a
                                 :href="`tel:+${setting?.store_whatsapp ?? '6281234567890'}`"
-                                class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition group"
+                                class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition group border border-slate-200"
                             >
-                                <Phone class="w-5 h-5 text-slate-500 shrink-0" />
+                                <Phone class="w-4 h-4 text-slate-500 shrink-0" />
                                 <div>
-                                    <p class="text-xs text-slate-400 leading-none mb-1">Telepon</p>
-                                    <p class="font-semibold text-slate-700 text-sm">
+                                    <p class="text-[11px] text-slate-400 leading-none mb-1">Telepon Toko</p>
+                                    <p class="font-semibold text-secondary-800 text-xs sm:text-sm tabular-nums">
                                         +{{ setting?.store_whatsapp ?? '6281234567890' }}
                                     </p>
                                 </div>
@@ -216,138 +231,118 @@ const operasionalHours = [
         </section>
 
         <!-- ===== QUICK WHATSAPP TOPICS ===== -->
-        <section class="bg-gradient-to-r from-orange-500 to-orange-600 py-12">
-            <div class="max-w-5xl mx-auto px-4">
+        <section class="bg-secondary-900 py-12 border-y border-secondary-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center mb-8">
-                    <h2 class="text-2xl font-bold text-white mb-2">Chat Langsung dengan Tim Kami</h2>
-                    <p class="text-orange-100 text-sm">Pilih topik, langsung terhubung ke WhatsApp kami</p>
+                    <h2 class="font-headline text-2xl font-bold text-white mb-1.5">Topik Bantuan Cepat WhatsApp</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Pilih topik agar pesan Anda langsung diarahkan ke tim terkait</p>
                 </div>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <a
                         :href="waLink('Halo, saya ingin menanyakan harga dan ketersediaan produk.')"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="bg-white/10 hover:bg-white/20 border border-white/30 rounded-xl p-4 text-center text-white transition-all hover:scale-105 cursor-pointer"
+                        class="bg-white/5 hover:bg-white/10 border border-white/15 rounded-2xl p-5 text-center text-white transition cursor-pointer"
                     >
-                        <Store class="w-7 h-7 mx-auto mb-2 opacity-90" />
-                        <p class="text-sm font-semibold">Cek Harga & Stok</p>
+                        <Store class="w-6 h-6 mx-auto mb-2.5 text-primary-300" />
+                        <p class="text-xs sm:text-sm font-semibold">Cek Harga &amp; Stok</p>
                     </a>
                     <a
                         :href="waLink('Halo, saya ingin menanyakan cara pemesanan material.')"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="bg-white/10 hover:bg-white/20 border border-white/30 rounded-xl p-4 text-center text-white transition-all hover:scale-105 cursor-pointer"
+                        class="bg-white/5 hover:bg-white/10 border border-white/15 rounded-2xl p-5 text-center text-white transition cursor-pointer"
                     >
-                        <ShoppingCart class="w-7 h-7 mx-auto mb-2 opacity-90" />
-                        <p class="text-sm font-semibold">Cara Pemesanan</p>
+                        <ShoppingCart class="w-6 h-6 mx-auto mb-2.5 text-primary-300" />
+                        <p class="text-xs sm:text-sm font-semibold">Cara Pemesanan</p>
                     </a>
                     <a
                         :href="waLink('Halo, saya ingin menghitung kebutuhan material untuk proyek saya.')"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="bg-white/10 hover:bg-white/20 border border-white/30 rounded-xl p-4 text-center text-white transition-all hover:scale-105 cursor-pointer"
+                        class="bg-white/5 hover:bg-white/10 border border-white/15 rounded-2xl p-5 text-center text-white transition cursor-pointer"
                     >
-                        <Ruler class="w-7 h-7 mx-auto mb-2 opacity-90" />
-                        <p class="text-sm font-semibold">Konsultasi Proyek</p>
+                        <Ruler class="w-6 h-6 mx-auto mb-2.5 text-primary-300" />
+                        <p class="text-xs sm:text-sm font-semibold">Konsultasi Proyek</p>
                     </a>
                     <a
                         :href="waLink('Halo, saya ingin menanyakan mengenai pengiriman material.')"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="bg-white/10 hover:bg-white/20 border border-white/30 rounded-xl p-4 text-center text-white transition-all hover:scale-105 cursor-pointer"
+                        class="bg-white/5 hover:bg-white/10 border border-white/15 rounded-2xl p-5 text-center text-white transition cursor-pointer"
                     >
-                        <CheckCircle2 class="w-7 h-7 mx-auto mb-2 opacity-90" />
-                        <p class="text-sm font-semibold">Info Pengiriman</p>
+                        <CheckCircle2 class="w-6 h-6 mx-auto mb-2.5 text-primary-300" />
+                        <p class="text-xs sm:text-sm font-semibold">Info Pengiriman</p>
                     </a>
                 </div>
             </div>
         </section>
 
         <!-- ===== FAQ TRANSAKSI ===== -->
-        <section class="max-w-5xl mx-auto px-4 py-16">
-            <div class="text-center mb-10">
-                <span class="inline-block text-primary font-semibold text-sm uppercase tracking-widest mb-3">
-                    Pertanyaan Umum
-                </span>
-                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800 mb-3">
-                    FAQ Pemesanan & Transaksi
-                </h2>
-                <p class="text-slate-500 max-w-xl mx-auto text-sm">
-                    Jawaban atas pertanyaan seputar nota, pembayaran, pembatalan pesanan, dan konsultasi material.
-                </p>
-            </div>
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-10">
+                    <span class="inline-block text-primary font-bold text-xs uppercase tracking-widest mb-2">
+                        PERTANYAAN UMUM
+                    </span>
+                    <h2 class="font-headline text-2xl md:text-3xl font-extrabold text-secondary-900 mb-2">
+                        FAQ Pemesanan &amp; Transaksi
+                    </h2>
+                    <p class="text-slate-500 max-w-xl mx-auto text-xs sm:text-sm">
+                        Jawaban atas pertanyaan seputar nota, pembayaran, pembatalan pesanan, dan konsultasi material.
+                    </p>
+                </div>
 
-            <div class="space-y-3">
-                <div
-                    v-for="faq in faqs"
-                    :key="faq.id"
-                    class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden"
-                >
-                    <button
-                        @click="toggleFaq(faq.id)"
-                        class="w-full flex items-center gap-4 px-6 py-5 text-left hover:bg-slate-50 transition cursor-pointer"
+                <div class="space-y-3">
+                    <div
+                        v-for="faq in faqs"
+                        :key="faq.id"
+                        class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden"
                     >
-                        <div class="w-9 h-9 bg-orange-50 rounded-lg flex items-center justify-center shrink-0">
-                            <component :is="faq.icon" class="w-5 h-5 text-primary" />
-                        </div>
-                        <span class="font-semibold text-slate-800 flex-1 text-sm md:text-base">
-                            {{ faq.question }}
-                        </span>
-                        <ChevronDown
-                            v-if="openFaq !== faq.id"
-                            class="w-5 h-5 text-slate-400 shrink-0 transition"
-                        />
-                        <ChevronUp
-                            v-else
-                            class="w-5 h-5 text-primary shrink-0 transition"
-                        />
-                    </button>
-                    <div v-if="openFaq === faq.id" class="px-6 pb-5">
-                        <div class="pl-13 ml-[52px] border-l-2 border-orange-100 pl-4">
-                            <p class="text-slate-600 text-sm leading-relaxed">{{ faq.answer }}</p>
+                        <button
+                            @click="toggleFaq(faq.id)"
+                            class="w-full flex items-center gap-4 px-6 py-4 text-left hover:bg-slate-50 transition cursor-pointer"
+                        >
+                            <div class="w-9 h-9 bg-primary-50 rounded-lg flex items-center justify-center shrink-0">
+                                <component :is="faq.icon" class="w-4 h-4 text-primary" />
+                            </div>
+                            <span class="font-headline font-bold text-secondary-900 flex-1 text-sm">
+                                {{ faq.question }}
+                            </span>
+                            <ChevronDown
+                                v-if="openFaq !== faq.id"
+                                class="w-5 h-5 text-slate-400 shrink-0 transition"
+                            />
+                            <ChevronUp
+                                v-else
+                                class="w-5 h-5 text-primary shrink-0 transition"
+                            />
+                        </button>
+                        <div v-if="openFaq === faq.id" class="px-6 pb-5 pt-1">
+                            <div class="ml-[52px] border-l-2 border-primary-100 pl-4">
+                                <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">{{ faq.answer }}</p>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Link ke FAQ Pengiriman -->
-            <div class="mt-8 p-5 bg-blue-50 rounded-2xl border border-blue-100 flex flex-col md:flex-row items-start md:items-center gap-4">
-                <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center shrink-0">
-                    <HelpCircle class="w-5 h-5 text-blue-600" />
+                <!-- Link ke FAQ Pengiriman -->
+                <div class="mt-8 p-5 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col md:flex-row items-start md:items-center gap-4">
+                    <div class="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center shrink-0">
+                        <HelpCircle class="w-5 h-5 text-primary" />
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-headline font-bold text-secondary-900 text-sm">Pertanyaan seputar zona per km &amp; batas pengiriman?</p>
+                        <p class="text-slate-500 text-xs mt-0.5">Lihat skema lengkap armada dan batas 25 km di halaman Informasi Pengiriman.</p>
+                    </div>
+                    <Link
+                        :href="route('shipping.info')"
+                        class="inline-flex items-center gap-2 bg-secondary-900 hover:bg-secondary-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shrink-0"
+                    >
+                        <span>Informasi Pengiriman</span>
+                        <ArrowRight class="w-4 h-4" />
+                    </Link>
                 </div>
-                <div class="flex-1">
-                    <p class="font-semibold text-slate-800 text-sm">Pertanyaan seputar pengiriman & ongkos kirim?</p>
-                    <p class="text-slate-500 text-sm mt-0.5">Lihat FAQ lengkap di halaman Informasi Pengiriman kami.</p>
-                </div>
-                <Link
-                    :href="route('shipping.info')"
-                    class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition shrink-0"
-                >
-                    Lihat FAQ Pengiriman
-                    <ArrowRight class="w-4 h-4" />
-                </Link>
-            </div>
-        </section>
-
-        <!-- ===== CTA BOTTOM ===== -->
-        <section class="bg-slate-800 py-14">
-            <div class="max-w-3xl mx-auto px-4 text-center">
-                <h2 class="text-2xl font-bold text-white mb-3">Belum menemukan jawaban?</h2>
-                <p class="text-slate-400 mb-8">
-                    Hubungi kami langsung via WhatsApp — tim kami merespons dalam hitungan menit di jam operasional toko.
-                </p>
-                <a
-                    :href="waLink('Halo, saya memiliki pertanyaan yang belum ada di FAQ.')"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-3 bg-green-500 hover:bg-green-600 text-white font-bold px-8 py-4 rounded-xl shadow-lg transition-all hover:scale-105 text-base"
-                >
-                    <MessageCircle class="w-5 h-5" />
-                    Tanya via WhatsApp Sekarang
-                </a>
-                <p class="text-slate-500 text-xs mt-4">
-                    Senin–Jumat 07.00–17.00 WIB • Sabtu 07.00–15.00 WIB
-                </p>
             </div>
         </section>
     </PublicLayout>
