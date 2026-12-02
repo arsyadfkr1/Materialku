@@ -87,4 +87,79 @@ class CheckoutServiceTest extends TestCase
         $this->assertEquals($firstResult['order']->order_code, $secondResult['order']->order_code);
         $this->assertTrue($secondResult['is_duplicate']);
     }
+
+    public function test_checkout_computes_per_km_shipping_within_25km_limit(): void
+    {
+        $customerData = [
+            'customer_name' => 'Rizki Pratama',
+            'whatsapp' => '081234567890',
+            'address' => 'Jl. Teuku Umar, Kedaton, Bandar Lampung',
+            'delivery_lat' => -5.3800,
+            'delivery_lng' => 105.2580,
+            'shipping_fleet' => 'pickup',
+            'idempotency_key' => 'key-gis-ok-' . uniqid(),
+        ];
+
+        $cartItems = [
+            [
+                'material_id' => $this->material->id,
+                'quantity' => 2, // Rp 170.000 (< Rp 1.500.000 free shipping threshold)
+            ]
+        ];
+
+        $result = $this->checkoutService->processCheckout($customerData, $cartItems);
+        $order = $result['order'];
+
+        $this->assertNotNull($order->distance_km);
+        $this->assertLessThanOrEqual(25.0, $order->distance_km);
+        $this->assertEquals('Zona 1', $order->shipping_zone);
+        $this->assertEquals('pickup', $order->shipping_fleet);
+        $this->assertGreaterThan(0, (float) $order->shipping_cost);
+    }
+
+    public function test_checkout_rejects_location_beyond_25km_order_limit(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $customerData = [
+            'customer_name' => 'Andi Luar Kota',
+            'whatsapp' => '081234567891',
+            'address' => 'Jl. Jenderal Sudirman, Kota Metro',
+            'delivery_lat' => -5.1130,
+            'delivery_lng' => 105.3060,
+            'shipping_fleet' => 'pickup',
+            'idempotency_key' => 'key-gis-limit-' . uniqid(),
+        ];
+
+        $cartItems = [
+            [
+                'material_id' => $this->material->id,
+                'quantity' => 5,
+            ]
+        ];
+
+        $this->checkoutService->processCheckout($customerData, $cartItems);
+    }
+
+    public function test_http_checkout_blocks_out_of_range_orders(): void
+    {
+        $response = $this->post('/checkout', [
+            'customer_name' => 'Dedi Metro',
+            'whatsapp' => '081277788899',
+            'address' => 'Kota Metro Pusat',
+            'delivery_lat' => -5.1130,
+            'delivery_lng' => 105.3060,
+            'shipping_fleet' => 'pickup',
+            'idempotency_key' => 'http-gis-limit-' . uniqid(),
+            'items' => [
+                [
+                    'material_id' => $this->material->id,
+                    'quantity' => 1,
+                ]
+            ],
+        ]);
+
+        $response->assertSessionHasErrors('checkout_error');
+        $this->assertDatabaseMissing('orders', ['customer_name' => 'Dedi Metro']);
+    }
 }
