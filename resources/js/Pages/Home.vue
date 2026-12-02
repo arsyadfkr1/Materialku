@@ -29,8 +29,40 @@ const props = defineProps({
     setting: Object,
     categories: Array,
     featuredMaterials: Array,
+    totalActiveMaterials: Number,
     heroMaterials: Object,
 });
+
+const categoryVisualMeta = {
+    keramik: {
+        icon: Layers,
+        subtitle: 'Lantai, Dinding, Granit & Anti Selip',
+        accent: 'bg-primary-50 text-primary',
+    },
+    'cat-pelapis': {
+        icon: Sparkles,
+        subtitle: 'Cat Interior, Eksterior & Primer Alkali',
+        accent: 'bg-amber-50 text-amber-700',
+    },
+    'semen-mortar': {
+        icon: BrickWall,
+        subtitle: 'Semen PCC, Perekat Hebel & Acian',
+        accent: 'bg-slate-100 text-secondary-800',
+    },
+    'besi-baja': {
+        icon: ShieldCheck,
+        subtitle: 'Besi Beton SNI, Ulir & Baja Ringan',
+        accent: 'bg-emerald-50 text-tertiary-700',
+    },
+};
+
+const getCategoryMeta = (slug) => {
+    return categoryVisualMeta[slug] || {
+        icon: Layers,
+        subtitle: 'Material Bangunan Terverifikasi',
+        accent: 'bg-slate-100 text-secondary-800',
+    };
+};
 
 const cart = useCartStore();
 
@@ -552,117 +584,83 @@ const addProductDirect = (product) => {
             </div>
         </section>
 
-        <!-- 3. KATEGORI MATERIAL TERBANYAK DICARI -->
+        <!-- 3. KATEGORI MATERIAL TERBANYAK (DATA VALID DATABASE) -->
         <section class="py-16 bg-white border-b border-slate-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="text-primary font-bold text-xs uppercase tracking-widest font-headline">
-                        TEMUKAN MATERIAL KEBUTUHAN ANDA
-                    </span>
-                    <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900 mt-1">
-                        Kategori Material Terbanyak Dicari
-                    </h2>
-                    <p class="text-sm text-slate-500 mt-2">
-                        Pilih kategori untuk melihat katalog lengkap, estimasi harga grosir, serta ketersediaan stok fisik toko.
-                    </p>
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                    <div>
+                        <span class="text-primary font-bold text-xs uppercase tracking-widest font-headline">
+                            DATA KATALOG & PERMINTAAN AKTUAL
+                        </span>
+                        <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900 mt-1">
+                            Kategori Material Terbanyak
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-2 max-w-2xl">
+                            Disusun langsung dari {{ totalActiveMaterials || 0 }} material aktif di katalog serta akumulasi unit pesanan valid toko.
+                        </p>
+                    </div>
+                    <Link
+                        :href="route('catalog.index')"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline shrink-0"
+                    >
+                        <span>Lihat Semua Katalog</span>
+                        <ArrowRight class="w-4 h-4" />
+                    </Link>
                 </div>
 
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                    <!-- Category 1: Keramik & Granit -->
+                <div
+                    v-if="categories && categories.length > 0"
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+                >
                     <Link
-                        :href="route('catalog.index', { category: 'keramik' })"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
+                        v-for="(cat, idx) in categories"
+                        :key="cat.id"
+                        :href="route('catalog.index', { category: cat.slug })"
+                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/50 hover:shadow-lg transition group flex flex-col justify-between gap-4"
                     >
-                        <div class="w-14 h-14 rounded-2xl bg-primary-50 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <Layers class="w-7 h-7" />
+                        <div class="flex items-start justify-between gap-3">
+                            <div
+                                :class="getCategoryMeta(cat.slug).accent"
+                                class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition duration-300"
+                            >
+                                <component :is="getCategoryMeta(cat.slug).icon" class="w-6 h-6" />
+                            </div>
+                            <span
+                                :class="idx === 0 ? 'bg-primary text-white' : 'bg-white text-slate-600 border border-slate-200'"
+                                class="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider"
+                            >
+                                #{{ idx + 1 }} Terbanyak
+                            </span>
                         </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Keramik & Granit
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            Lantai 60x60, Dinding, Subway, Plin
-                        </p>
-                    </Link>
 
-                    <!-- Category 2: Semen & Mortar -->
-                    <Link
-                        :href="route('catalog.index', { category: 'semen-mortar' })"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
-                    >
-                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-secondary-700 flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <BrickWall class="w-7 h-7" />
+                        <div>
+                            <h3 class="font-headline font-bold text-base text-secondary-900 group-hover:text-primary transition">
+                                {{ cat.name }}
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-1 line-clamp-2">
+                                {{ getCategoryMeta(cat.slug).subtitle }}
+                            </p>
                         </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Semen & Mortar
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            PCC 50kg, Mortar Perekat Bata, Acian
-                        </p>
-                    </Link>
 
-                    <!-- Category 3: Cat & Waterproofing -->
-                    <Link
-                        :href="route('catalog.index', { category: 'cat-pelapis' })"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
-                    >
-                        <div class="w-14 h-14 rounded-2xl bg-primary-50 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <Sparkles class="w-7 h-7" />
+                        <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                            <div>
+                                <span class="font-extrabold text-secondary-900 tabular-nums">{{ cat.materials_count }}</span>
+                                <span class="text-slate-500 ml-1">Produk Aktif</span>
+                            </div>
+                            <div class="text-right">
+                                <span v-if="cat.total_ordered_qty > 0" class="font-bold text-tertiary-700 tabular-nums">
+                                    {{ cat.total_ordered_qty }} unit dipesan
+                                </span>
+                                <span v-else-if="cat.min_price" class="font-semibold text-slate-600 tabular-nums">
+                                    Mulai {{ formatRupiah(cat.min_price) }}
+                                </span>
+                            </div>
                         </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Cat & Waterproofing
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            Interior, Eksterior, Anti Bocor
-                        </p>
                     </Link>
+                </div>
 
-                    <!-- Category 4: Baja Ringan & Besi -->
-                    <Link
-                        :href="route('catalog.index', { category: 'besi-baja' })"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
-                    >
-                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-secondary-700 flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <ShieldCheck class="w-7 h-7" />
-                        </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Baja Ringan & Besi
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            Besi Beton SNI, Kanal C, Hollow
-                        </p>
-                    </Link>
-
-                    <!-- Category 5: Atap & Plafon -->
-                    <Link
-                        :href="route('catalog.index')"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
-                    >
-                        <div class="w-14 h-14 rounded-2xl bg-primary-50 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <Layers class="w-7 h-7" />
-                        </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Atap & Plafon
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            Spandek, Genteng Metal, Gypsum
-                        </p>
-                    </Link>
-
-                    <!-- Category 6: Pintu & Sanitary -->
-                    <Link
-                        :href="route('catalog.index')"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
-                    >
-                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-secondary-700 flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <DoorClosed class="w-7 h-7" />
-                        </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Pintu & Sanitary
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            Pintu PVC, Closet, Pipa & Kran
-                        </p>
-                    </Link>
+                <div v-else class="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-500">
+                    Belum ada kategori material aktif di katalog saat ini.
                 </div>
             </div>
         </section>
@@ -682,35 +680,23 @@ const addProductDirect = (product) => {
                         </h2>
                     </div>
 
-                    <!-- Category Filter Buttons -->
+                    <!-- Category Filter Buttons (Dinamis dari DB) -->
                     <div class="flex flex-wrap items-center gap-2">
                         <button
                             @click="selectedCategoryFilter = 'all'"
                             :class="selectedCategoryFilter === 'all' ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
                             class="px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-xs"
                         >
-                            Semua Produk
+                            Semua ({{ totalActiveMaterials || featuredMaterials?.length || 0 }})
                         </button>
                         <button
-                            @click="selectedCategoryFilter = 'keramik'"
-                            :class="selectedCategoryFilter === 'keramik' ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
+                            v-for="cat in categories"
+                            :key="cat.id"
+                            @click="selectedCategoryFilter = cat.slug"
+                            :class="selectedCategoryFilter === cat.slug ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
                             class="px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-xs"
                         >
-                            Keramik & Granit
-                        </button>
-                        <button
-                            @click="selectedCategoryFilter = 'cat-pelapis'"
-                            :class="selectedCategoryFilter === 'cat-pelapis' ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
-                            class="px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-xs"
-                        >
-                            Cat & Pelapis
-                        </button>
-                        <button
-                            @click="selectedCategoryFilter = 'semen-mortar'"
-                            :class="selectedCategoryFilter === 'semen-mortar' ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
-                            class="px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-xs"
-                        >
-                            Semen & Mortar
+                            {{ cat.name }} ({{ cat.materials_count }})
                         </button>
                     </div>
                 </div>
