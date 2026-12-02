@@ -51,13 +51,25 @@ class WhatsAppMessageBuilder
 
         $totalFormatted = self::formatRupiah((float) $order->material_total);
 
+        if ($order->distance_km !== null && $order->shipping_cost !== null) {
+            $fleetLabel = $order->shipping_fleet === 'engkel' ? 'Truk Engkel' : 'Pickup Bak';
+            $ongkirText = (float) $order->shipping_cost === 0.0
+                ? 'GRATIS ONGKIR (Memenuhi minimal belanja zona)'
+                : self::formatRupiah((float) $order->shipping_cost);
+            $shippingInfo = "Jarak pengiriman: {$order->distance_km} km ({$order->shipping_zone} · {$fleetLabel})\n"
+                . "Estimasi ongkir per km: {$ongkirText}.";
+        } else {
+            $shippingInfo = 'Ongkir belum termasuk.';
+        }
+
         $message = "Halo Admin {$storeName}, saya ingin mengonfirmasi pesanan berikut.\n\n"
             . "Kode: {$order->order_code}\n"
-            . "Nama: {$order->customer_name}\n\n"
+            . "Nama: {$order->customer_name}\n"
+            . "Alamat: {$order->address}\n\n"
             . "Detail material:\n{$detailMaterial}\n\n"
             . "Estimasi biaya material: {$totalFormatted}\n"
-            . "Ongkir belum termasuk.\n\n"
-            . "Mohon konfirmasi ketersediaan, ongkir, dan cara pembayaran. Terima kasih.";
+            . "{$shippingInfo}\n\n"
+            . "Mohon konfirmasi ketersediaan, jadwal armada, dan cara pembayaran. Terima kasih.";
 
         return $message;
     }

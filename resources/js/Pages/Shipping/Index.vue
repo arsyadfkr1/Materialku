@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
+import GisZoneMap from '@/Components/GisZoneMap.vue';
 import {
     Truck,
     MapPin,
@@ -11,50 +12,26 @@ import {
     AlertCircle,
     ChevronDown,
     ChevronUp,
-    Phone,
     ArrowRight,
-    Search,
     Package,
-    Building2,
-    Calendar,
-    HelpCircle,
     Check,
     BadgePercent,
-    ExternalLink
 } from 'lucide-vue-next';
 
 const props = defineProps({
     setting: Object,
+    shippingConfig: Object,
 });
 
-// --- State Mini Cek Ongkir Interaktif ---
-const selectedDistrict = ref('');
-const districts = [
-    { name: 'Tanjung Karang / Enggal (Bandar Lampung)', zone: 'Zona 1', distance: '3 km', pickup: 35000, engkel: 60000, sameday: true, freeMin: 1500000 },
-    { name: 'Kedaton / Way Halim (Bandar Lampung)', zone: 'Zona 1', distance: '4 km', pickup: 35000, engkel: 65000, sameday: true, freeMin: 1500000 },
-    { name: 'Sukarame / Korpri (Bandar Lampung)', zone: 'Zona 1', distance: '4.5 km', pickup: 35000, engkel: 65000, sameday: true, freeMin: 1500000 },
-    { name: 'Rajabasa / Unila (Bandar Lampung)', zone: 'Zona 2', distance: '7 km', pickup: 50000, engkel: 80000, sameday: true, freeMin: 2500000 },
-    { name: 'Kemiling / Langkapura (Bandar Lampung)', zone: 'Zona 2', distance: '8 km', pickup: 55000, engkel: 85000, sameday: true, freeMin: 2500000 },
-    { name: 'Teluk Betung / Garuntang (Bandar Lampung)', zone: 'Zona 2', distance: '8.5 km', pickup: 55000, engkel: 85000, sameday: true, freeMin: 2500000 },
-    { name: 'Jati Agung / ITERA (Lampung Selatan)', zone: 'Zona 2', distance: '9 km', pickup: 60000, engkel: 95000, sameday: true, freeMin: 2500000 },
-    { name: 'Natar (Lampung Selatan)', zone: 'Zona 2', distance: '12 km', pickup: 75000, engkel: 110000, sameday: true, freeMin: 3000000 },
-    { name: 'Tanjung Bintang (Lampung Selatan)', zone: 'Zona 3', distance: '18 km', pickup: 110000, engkel: 165000, sameday: true, freeMin: 4000000 },
-    { name: 'Gedong Tataan (Pesawaran)', zone: 'Zona 3', distance: '19 km', pickup: 120000, engkel: 175000, sameday: true, freeMin: 4000000 },
-    { name: 'Kota Metro', zone: 'Luar Zona', distance: '42 km', pickup: 250000, engkel: 380000, sameday: false, freeMin: 6000000 },
-    { name: 'Pringsewu', zone: 'Luar Zona', distance: '38 km', pickup: 240000, engkel: 360000, sameday: false, freeMin: 6000000 },
-];
-
-const selectedDistrictData = computed(() => {
-    if (!selectedDistrict.value) return null;
-    return districts.find(d => d.name === selectedDistrict.value) || null;
-});
+const maxDistanceKm = computed(() => props.shippingConfig?.max_order_distance_km ?? 25);
+const zones = computed(() => props.shippingConfig?.zones || []);
 
 const formatRupiah = (val) => {
     return new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',
         maximumFractionDigits: 0
-    }).format(val);
+    }).format(val || 0);
 };
 
 // --- State Accordion FAQ ---
@@ -158,159 +135,83 @@ const faqs = [
             </div>
         </section>
 
-        <!-- Section 1: Cek Estimasi Ongkir Cepat & Tabel Zonasi -->
+        <!-- Section 1: Peta GIS Jarak Per Km & Tabel Skema Zonasi -->
         <section class="py-14 bg-[#F8FAFC] border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                <div class="text-center max-w-2xl mx-auto">
                     <span class="text-primary font-bold text-xs uppercase tracking-widest font-headline">
-                        AREA LAYANAN & ESTIMASI BIAYA
+                        AREA LAYANAN & PERHITUNGAN PER KILOMETER
                     </span>
                     <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900 mt-1">
-                        Zonasi Wilayah & Skema Tarif Ongkir
+                        Zonasi Jarak Per Km & Batas Jangkauan Pemesanan
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-600 mt-2">
-                        Tarif pengiriman dihitung adil berdasarkan zona jarak tempuh dari pangkalan gudang pusat kami di Bandar Lampung.
+                        Ongkos kirim dihitung objektif per kilometer jarak tempuh dari gudang pusat kami dengan batas jangkauan pemesanan online maksimal <strong>{{ maxDistanceKm }} km</strong>.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    <!-- Mini Simulator Cek Ongkir Kecamatan -->
-                    <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex items-center gap-2.5 pb-4 border-b border-slate-100 mb-5">
-                            <MapPin class="w-5 h-5 text-primary" />
+                <!-- Peta GIS Interaktif Jarak Per Km -->
+                <GisZoneMap v-if="shippingConfig" :shipping-config="shippingConfig" />
+
+                <!-- Tabel Zonasi Jarak Per Km -->
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
                             <h3 class="font-headline font-bold text-base text-secondary-900">
-                                Simulasi Cek Ongkir Wilayah
+                                Skema Tarif Zonasi Jarak Per Kilometer
                             </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Pemesanan online dibatasi maksimal {{ maxDistanceKm }} km dari titik gudang untuk menjaga kecepatan pengiriman Sameday.
+                            </p>
                         </div>
-
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold text-secondary-800 mb-1.5">
-                                    Pilih Kecamatan / Wilayah Proyek Anda:
-                                </label>
-                                <select
-                                    v-model="selectedDistrict"
-                                    class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-secondary-900"
-                                >
-                                    <option value="">-- Pilih Wilayah / Kecamatan --</option>
-                                    <option v-for="item in districts" :key="item.name" :value="item.name">
-                                        {{ item.name }} ({{ item.distance }})
-                                    </option>
-                                </select>
-                            </div>
-
-                            <!-- Result Box -->
-                            <div v-if="selectedDistrictData" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                                <div class="flex items-center justify-between pb-2 border-b border-slate-200/80">
-                                    <span class="text-xs text-slate-500">Klasifikasi Zona:</span>
-                                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-primary-100 text-primary-800">
-                                        {{ selectedDistrictData.zone }}
-                                    </span>
-                                </div>
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="text-slate-600">Estimasi Jarak Gudang:</span>
-                                    <span class="font-bold text-secondary-900">{{ selectedDistrictData.distance }}</span>
-                                </div>
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="text-slate-600">Estimasi Ongkir Pickup (s/d 1.5 Ton):</span>
-                                    <span class="font-bold text-secondary-900">{{ formatRupiah(selectedDistrictData.pickup) }}</span>
-                                </div>
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="text-slate-600">Estimasi Ongkir Truk Engkel (s/d 4 Ton):</span>
-                                    <span class="font-bold text-secondary-900">{{ formatRupiah(selectedDistrictData.engkel) }}</span>
-                                </div>
-                                <div class="p-2.5 rounded-lg bg-tertiary-50 border border-tertiary-200/60 text-[11px] text-tertiary-800 font-medium flex items-start gap-2">
-                                    <BadgePercent class="w-4 h-4 shrink-0 text-tertiary-600 mt-0.5" />
-                                    <span>
-                                        <strong>Gratis Ongkir</strong> berlaku untuk pembelanjaan proyek mulai dari <strong>{{ formatRupiah(selectedDistrictData.freeMin) }}</strong>!
-                                    </span>
-                                </div>
-
-                                <a
-                                    :href="`https://wa.me/${setting?.store_whatsapp || '6281234567890'}?text=${encodeURIComponent(`Halo Admin MATERIALKU, saya mau konfirmasi pengiriman material ke daerah ${selectedDistrictData.name}. Apakah jadwal armada hari ini masih tersedia?`)}`"
-                                    target="_blank"
-                                    class="w-full mt-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary-600 text-white rounded-xl text-xs font-bold transition shadow-sm"
-                                >
-                                    <span>Konfirmasi Alamat via WhatsApp</span>
-                                    <ArrowRight class="w-3.5 h-3.5" />
-                                </a>
-                            </div>
-
-                            <div v-else class="text-center py-6 text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
-                                Silakan pilih wilayah di atas untuk melihat estimasi ongkos kirim dan rekomendasi kendaraan.
-                            </div>
-                        </div>
+                        <span class="text-[11px] font-bold px-3 py-1 bg-red-50 text-red-700 border border-red-200 rounded-lg self-start sm:self-auto">
+                            Batas Order Online: Maks. {{ maxDistanceKm }} km
+                        </span>
                     </div>
 
-                    <!-- Tabel Zonasi Wilayah Lengkap -->
-                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-                            <div>
-                                <h3 class="font-headline font-bold text-base text-secondary-900">
-                                    Daftar Skema Zonasi Wilayah Lampung
-                                </h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Berlaku untuk seluruh kategori material bahan bangunan</p>
-                            </div>
-                            <span class="text-[11px] font-bold px-2.5 py-1 bg-slate-100 text-secondary-800 rounded-lg">
-                                Update Tarif 2026
-                            </span>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs">
-                                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-headline font-bold">
-                                    <tr>
-                                        <th class="p-3.5">Zona</th>
-                                        <th class="p-3.5">Radius</th>
-                                        <th class="p-3.5">Area Cakupan</th>
-                                        <th class="p-3.5">Tarif Armada</th>
-                                        <th class="p-3.5">Syarat Free Ongkir</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100 text-slate-700">
-                                    <tr class="hover:bg-slate-50/80 transition">
-                                        <td class="p-3.5 font-bold text-primary">Zona 1</td>
-                                        <td class="p-3.5 font-medium">0 - 5 km</td>
-                                        <td class="p-3.5">Tanjung Karang, Kedaton, Way Halim, Sukarame, Enggal</td>
-                                        <td class="p-3.5">
-                                            <div class="font-bold text-secondary-900">Rp 35.000</div>
-                                            <div class="text-[10px] text-slate-500">Pickup Bak</div>
-                                        </td>
-                                        <td class="p-3.5 text-tertiary-700 font-bold">Min. Rp 1.500.000</td>
-                                    </tr>
-                                    <tr class="hover:bg-slate-50/80 transition">
-                                        <td class="p-3.5 font-bold text-primary">Zona 2</td>
-                                        <td class="p-3.5 font-medium">5 - 15 km</td>
-                                        <td class="p-3.5">Rajabasa, Kemiling, Teluk Betung, Jati Agung (ITERA), Natar Selatan</td>
-                                        <td class="p-3.5">
-                                            <div class="font-bold text-secondary-900">Rp 50.000 - Rp 95.000</div>
-                                            <div class="text-[10px] text-slate-500">Pickup / Engkel</div>
-                                        </td>
-                                        <td class="p-3.5 text-tertiary-700 font-bold">Min. Rp 2.500.000</td>
-                                    </tr>
-                                    <tr class="hover:bg-slate-50/80 transition">
-                                        <td class="p-3.5 font-bold text-primary">Zona 3</td>
-                                        <td class="p-3.5 font-medium">15 - 25 km</td>
-                                        <td class="p-3.5">Natar Utara (Bandara), Tanjung Bintang, Gedong Tataan (Pesawaran), Katibung</td>
-                                        <td class="p-3.5">
-                                            <div class="font-bold text-secondary-900">Rp 100.000 - Rp 180.000</div>
-                                            <div class="text-[10px] text-slate-500">Tergantung tonase</div>
-                                        </td>
-                                        <td class="p-3.5 text-tertiary-700 font-bold">Min. Rp 4.000.000</td>
-                                    </tr>
-                                    <tr class="hover:bg-slate-50/80 transition bg-slate-50/50">
-                                        <td class="p-3.5 font-bold text-secondary-900">Luar Zona</td>
-                                        <td class="p-3.5 font-medium">> 25 km</td>
-                                        <td class="p-3.5">Kota Metro, Pringsewu, Kalianda, Kotabumi, Lampung Tengah</td>
-                                        <td class="p-3.5">
-                                            <div class="font-bold text-primary">Nego Tarif Khusus</div>
-                                            <div class="text-[10px] text-slate-500">Sesuai jarak riil</div>
-                                        </td>
-                                        <td class="p-3.5 text-slate-500 font-medium">Order Partai Besar Proyek</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-headline font-bold">
+                                <tr>
+                                    <th class="p-4">Zona</th>
+                                    <th class="p-4">Rentang Jarak (Km)</th>
+                                    <th class="p-4">Wilayah Cakupan</th>
+                                    <th class="p-4">Tarif Pickup / Km</th>
+                                    <th class="p-4">Tarif Engkel / Km</th>
+                                    <th class="p-4">Syarat Gratis Ongkir</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                <tr v-for="z in zones" :key="z.code" class="hover:bg-slate-50/80 transition">
+                                    <td class="p-4 font-bold text-secondary-900">
+                                        <span class="inline-flex items-center gap-2">
+                                            <span class="w-2.5 h-2.5 rounded-sm" :style="{ backgroundColor: z.color }"></span>
+                                            <span>{{ z.name }}</span>
+                                        </span>
+                                    </td>
+                                    <td class="p-4 font-semibold tabular-nums">{{ z.min_km }} – {{ z.max_km }} km</td>
+                                    <td class="p-4 text-slate-600">{{ z.coverage }}</td>
+                                    <td class="p-4 font-bold text-secondary-900 tabular-nums">
+                                        {{ formatRupiah(z.rate_per_km_pickup) }} / km
+                                        <span class="block text-[10px] font-normal text-slate-400">Min. {{ formatRupiah(z.min_fee_pickup) }}</span>
+                                    </td>
+                                    <td class="p-4 font-bold text-secondary-900 tabular-nums">
+                                        {{ formatRupiah(z.rate_per_km_engkel) }} / km
+                                        <span class="block text-[10px] font-normal text-slate-400">Min. {{ formatRupiah(z.min_fee_engkel) }}</span>
+                                    </td>
+                                    <td class="p-4 text-tertiary-700 font-bold tabular-nums">Min. {{ formatRupiah(z.free_shipping_min_total) }}</td>
+                                </tr>
+                                <tr class="bg-red-50/60 text-red-900">
+                                    <td class="p-4 font-bold">Di Luar Batas</td>
+                                    <td class="p-4 font-bold tabular-nums">&gt; {{ maxDistanceKm }} km</td>
+                                    <td class="p-4">Kota Metro, Pringsewu, Kalianda, luar jangkauan layanan reguler</td>
+                                    <td colspan="2" class="p-4 font-semibold">
+                                        Pemesanan online diblokir otomatis (Hubungi CS WhatsApp untuk kontrak proyek khusus)
+                                    </td>
+                                    <td class="p-4 font-semibold text-red-700">Tidak tersedia online</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>

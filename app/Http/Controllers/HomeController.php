@@ -5,12 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Material;
 use App\Models\Setting;
+use App\Services\ShippingZoneService;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class HomeController extends Controller
 {
+    public function __construct(protected ShippingZoneService $shippingZoneService)
+    {
+    }
+
     public function index(): Response
     {
         $setting = Setting::first() ?? Setting::create([
@@ -80,6 +85,7 @@ class HomeController extends Controller
             'categories' => $categories,
             'featuredMaterials' => $featuredMaterials,
             'totalActiveMaterials' => (int) $categories->sum('materials_count'),
+            'shippingConfig' => $this->shippingZoneService->getFrontendConfig(),
             'heroMaterials' => [
                 'ceramic' => $ceramicMaterial,
                 'paint' => $paintMaterial,

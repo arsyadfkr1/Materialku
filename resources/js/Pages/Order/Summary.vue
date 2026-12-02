@@ -189,15 +189,32 @@ const getStatusBadge = (status) => {
                             </div>
                         </div>
 
-                        <div class="pt-4 border-t border-slate-200 space-y-1">
+                        <div class="pt-4 border-t border-slate-200 space-y-1.5">
                             <div class="flex justify-between text-slate-600">
-                                <span>Ongkos Kirim Armada:</span>
-                                <span class="font-semibold text-primary">Dikonfirmasi via WA</span>
+                                <span>Subtotal Material:</span>
+                                <span class="font-semibold text-secondary-900 tabular-nums">{{ formatRupiah(order?.material_total) }}</span>
                             </div>
-                            <div class="flex justify-between items-baseline pt-1">
-                                <span class="font-bold text-sm text-secondary-900">Total Biaya Material:</span>
-                                <span class="font-headline font-extrabold text-xl text-primary">
-                                    {{ formatRupiah(order?.material_total) }}
+                            <div class="flex justify-between text-slate-600">
+                                <span>
+                                    Ongkos Kirim
+                                    <span v-if="order?.distance_km" class="text-slate-400">
+                                        ({{ order.distance_km }} km · {{ order.shipping_zone }})
+                                    </span>:
+                                </span>
+                                <span v-if="order?.shipping_cost === null || order?.shipping_cost === undefined" class="font-semibold text-primary">
+                                    Dikonfirmasi via WA
+                                </span>
+                                <span v-else-if="Number(order.shipping_cost) === 0" class="font-bold text-tertiary-700">
+                                    GRATIS ONGKIR
+                                </span>
+                                <span v-else class="font-semibold text-secondary-900 tabular-nums">
+                                    {{ formatRupiah(order.shipping_cost) }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-baseline pt-2 border-t border-slate-200">
+                                <span class="font-bold text-sm text-secondary-900">Estimasi Total:</span>
+                                <span class="font-headline font-extrabold text-xl text-primary tabular-nums">
+                                    {{ formatRupiah(Number(order?.material_total || 0) + Number(order?.shipping_cost || 0)) }}
                                 </span>
                             </div>
                         </div>

@@ -17,6 +17,12 @@ class Order extends Model
         'customer_name',
         'whatsapp',
         'address',
+        'delivery_lat',
+        'delivery_lng',
+        'distance_km',
+        'shipping_zone',
+        'shipping_fleet',
+        'shipping_cost',
         'customer_note',
         'material_total',
         'status',
@@ -24,6 +30,10 @@ class Order extends Model
     ];
 
     protected $casts = [
+        'delivery_lat' => 'float',
+        'delivery_lng' => 'float',
+        'distance_km' => 'float',
+        'shipping_cost' => 'decimal:2',
         'material_total' => 'decimal:2',
     ];
 

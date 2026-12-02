@@ -19,6 +19,7 @@ Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index
 Route::get('/katalog/{slug}', [CatalogController::class, 'show'])->name('catalog.show');
 Route::get('/api/search/suggestions', [CatalogController::class, 'suggestions'])->name('api.search.suggestions');
 Route::get('/informasi-pengiriman', [ShippingInfoController::class, 'index'])->name('shipping.info');
+Route::post('/api/shipping/calculate', [ShippingInfoController::class, 'calculate'])->name('api.shipping.calculate');
 Route::get('/hubungi-toko', [ContactController::class, 'index'])->name('contact.index');
 Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
 

@@ -11,10 +11,17 @@ use Illuminate\Support\Str;
 
 class CheckoutService
 {
+    protected ShippingZoneService $shippingZoneService;
+
+    public function __construct(?ShippingZoneService $shippingZoneService = null)
+    {
+        $this->shippingZoneService = $shippingZoneService ?? new ShippingZoneService();
+    }
+
     /**
      * Proses pembuatan pesanan baru tamu
      *
-     * @param array $customerData [customer_name, whatsapp, address, customer_note, idempotency_key]
+     * @param array $customerData [customer_name, whatsapp, address, customer_note, idempotency_key, delivery_lat?, delivery_lng?, shipping_fleet?]
      * @param array $cartItems [ ['material_id' => int, 'quantity' => int, 'calculation_snapshot' => ?array] ]
      * @return array [ 'order' => Order, 'tracking_token' => string ]
      */
@@ -80,18 +87,57 @@ class CheckoutService
                 ];
             }
 
-            // 3. Generate Order Code Unik (Format PRD: MK-YYYYMMDD-XXXX)
+            // 3. Validasi jangkauan pengiriman & hitung ongkir zona per km bila koordinat diberikan
+            $shippingData = [
+                'delivery_lat' => null,
+                'delivery_lng' => null,
+                'distance_km' => null,
+                'shipping_zone' => null,
+                'shipping_fleet' => null,
+                'shipping_cost' => null,
+            ];
+
+            $hasCoords = isset($customerData['delivery_lat'], $customerData['delivery_lng'])
+                && $customerData['delivery_lat'] !== null
+                && $customerData['delivery_lng'] !== null
+                && $customerData['delivery_lat'] !== ''
+                && $customerData['delivery_lng'] !== '';
+
+            if ($hasCoords) {
+                $fleet = $customerData['shipping_fleet'] ?? 'pickup';
+                $calc = $this->shippingZoneService->calculateByCoordinates(
+                    (float) $customerData['delivery_lat'],
+                    (float) $customerData['delivery_lng'],
+                    (float) $totalAmount,
+                    $fleet
+                );
+
+                if (!$calc['is_within_limit']) {
+                    throw new \InvalidArgumentException($calc['limit_message']);
+                }
+
+                $shippingData = [
+                    'delivery_lat' => $calc['lat'],
+                    'delivery_lng' => $calc['lng'],
+                    'distance_km' => $calc['distance_km'],
+                    'shipping_zone' => $calc['zone_name'],
+                    'shipping_fleet' => $calc['fleet'],
+                    'shipping_cost' => $calc['shipping_cost'],
+                ];
+            }
+
+            // 4. Generate Order Code Unik (Format PRD: MK-YYYYMMDD-XXXX)
             $datePart = now()->format('Ymd');
             do {
                 $randomCode = strtoupper(Str::random(4));
                 $orderCode = "MK-{$datePart}-{$randomCode}";
             } while (Order::where('order_code', $orderCode)->exists());
 
-            // 4. Generate Kriptografis Tracking Token
+            // 5. Generate Kriptografis Tracking Token
             $rawTrackingToken = Str::random(40);
             $tokenHash = hash('sha256', $rawTrackingToken);
 
-            // 5. Buat entitas Order
+            // 6. Buat entitas Order
             $order = Order::create([
                 'order_code' => $orderCode,
                 'idempotency_key' => $idempotencyKey,
@@ -99,6 +145,12 @@ class CheckoutService
                 'customer_name' => $customerData['customer_name'],
                 'whatsapp' => WhatsAppMessageBuilder::normalizePhoneNumber($customerData['whatsapp']),
                 'address' => $customerData['address'],
+                'delivery_lat' => $shippingData['delivery_lat'],
+                'delivery_lng' => $shippingData['delivery_lng'],
+                'distance_km' => $shippingData['distance_km'],
+                'shipping_zone' => $shippingData['shipping_zone'],
+                'shipping_fleet' => $shippingData['shipping_fleet'],
+                'shipping_cost' => $shippingData['shipping_cost'],
                 'customer_note' => $customerData['customer_note'] ?? null,
                 'material_total' => $totalAmount,
                 'status' => 'Menunggu Konfirmasi',

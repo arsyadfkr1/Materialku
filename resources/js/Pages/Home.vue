@@ -963,7 +963,7 @@ const addProductDirect = (product) => {
                                 Area Layanan Toko
                             </h3>
                             <p class="text-xs text-slate-600 leading-relaxed">
-                                Melayani pengiriman ke seluruh <span class="font-semibold text-secondary-900">Kota Bandar Lampung, Kab. Lampung Selatan, dan Kab. Pesawaran</span> dalam radius s/d 25 km langsung ke lokasi proyek atau rumah.
+                                Melayani pengiriman ke seluruh <span class="font-semibold text-secondary-900">Kota Bandar Lampung, Kab. Lampung Selatan, dan Kab. Pesawaran</span> berdasarkan zona jarak per km dengan batas pemesanan maksimal 25 km langsung ke lokasi proyek atau rumah.
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-[11px] text-tertiary-700 font-bold">
@@ -982,7 +982,7 @@ const addProductDirect = (product) => {
                                 Biaya & Ketentuan Ongkir
                             </h3>
                             <p class="text-xs text-slate-600 leading-relaxed">
-                                Ongkir transparan dihitung berdasarkan jarak tempuh armada toko. <span class="font-semibold text-secondary-900">Gratis Ongkir</span> untuk pembelanjaan proyek tertentu dalam radius 5 km dari gudang pusat.
+                                Ongkir transparan dihitung per kilometer berdasarkan zona jarak tempuh armada toko. <span class="font-semibold text-secondary-900">Gratis Ongkir</span> untuk pembelanjaan proyek mulai Rp 1,5 jt pada Zona 1 (0–5 km) dari gudang pusat.
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-[11px] text-primary font-bold">
