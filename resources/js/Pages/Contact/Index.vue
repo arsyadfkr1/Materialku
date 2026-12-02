@@ -34,17 +34,99 @@ const props = defineProps({
 });
 
 // --- Leaflet Web GIS State ---
+const MAX_DELIVERY_RADIUS_METERS = 10000; // Hanya melayani pengiriman radius maksimal 10 km
 const mapContainer = ref(null);
 let map = null;
 let storeMarker = null;
-let circleZone1 = null;
-let circleZone2 = null;
+let circleZone10km = null;
+let customerMarker = null;
+let distanceLine = null;
 
 // Koordinat Fisik TB. Mandiri Sejahtera Abadi (By Pass Soekarno-Hatta, Bandar Lampung)
 const storeCoords = [-5.3850, 105.2850];
 
-const showZone1 = ref(true);
-const showZone2 = ref(true);
+const showRadius10km = ref(true);
+const checkedLocation = ref(null);
+const isLocating = ref(false);
+const locationError = ref('');
+
+const checkPointDelivery = (latlng, label = 'Titik Lokasi Pilihan') => {
+    if (!map) return;
+
+    const distanceMeters = map.distance(storeCoords, latlng);
+    const distanceKm = (distanceMeters / 1000).toFixed(2);
+    const isWithinRadius = distanceMeters <= MAX_DELIVERY_RADIUS_METERS;
+
+    checkedLocation.value = {
+        lat: latlng.lat.toFixed(5),
+        lng: latlng.lng.toFixed(5),
+        distanceKm,
+        isWithinRadius,
+        label,
+    };
+
+    if (customerMarker) map.removeLayer(customerMarker);
+    if (distanceLine) map.removeLayer(distanceLine);
+
+    const pinColor = isWithinRadius ? '#10b981' : '#ef4444';
+    const customerIcon = L.divIcon({
+        className: 'custom-customer-marker',
+        html: `<div style="width: 28px; height: 28px; background: ${pinColor}; color: white; border-radius: 9999px; border: 3px solid white; box-shadow: 0 6px 12px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;">📍</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -14],
+    });
+
+    customerMarker = L.marker(latlng, { icon: customerIcon }).addTo(map);
+    distanceLine = L.polyline([storeCoords, latlng], {
+        color: pinColor,
+        weight: 2.5,
+        dashArray: '6, 6',
+        opacity: 0.85,
+    }).addTo(map);
+
+    const statusBadge = isWithinRadius
+        ? `<span style="display:inline-block;background:#d1fae5;color:#065f46;font-size:10px;font-weight:800;padding:2px 8px;border-radius:9999px;">✓ DALAM JANGKAUAN (≤ 10 KM)</span>`
+        : `<span style="display:inline-block;background:#fee2e2;color:#991b1b;font-size:10px;font-weight:800;padding:2px 8px;border-radius:9999px;">✕ DI LUAR JANGKAUAN (> 10 KM)</span>`;
+
+    const statusDesc = isWithinRadius
+        ? 'Lokasi ini masuk area pengiriman armada toko kami.'
+        : 'Maaf, pengiriman hanya melayani radius maksimal 10 km dari toko.';
+
+    customerMarker.bindPopup(`
+        <div style="font-family:inherit;font-size:12px;max-width:230px;padding:2px;">
+            <div style="margin-bottom:6px;">${statusBadge}</div>
+            <p style="font-weight:800;margin:0 0 2px 0;color:#0f172a;">${label}</p>
+            <p style="margin:0 0 6px 0;font-size:11px;color:#475569;">Jarak lurus dari toko: <strong>${distanceKm} km</strong></p>
+            <p style="margin:0;font-size:11px;color:${isWithinRadius ? '#047857' : '#b91c1c'};">${statusDesc}</p>
+        </div>
+    `).openPopup();
+};
+
+const locateMyPosition = () => {
+    locationError.value = '';
+    if (!navigator.geolocation) {
+        locationError.value = 'Browser tidak mendukung deteksi lokasi GPS.';
+        return;
+    }
+    isLocating.value = true;
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            isLocating.value = false;
+            const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
+            checkPointDelivery(latlng, 'Lokasi Anda Saat Ini');
+            if (map) {
+                const bounds = L.latLngBounds([storeCoords, latlng]);
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 14, animate: true });
+            }
+        },
+        () => {
+            isLocating.value = false;
+            locationError.value = 'Gagal mengakses lokasi. Klik langsung titik di peta untuk cek jarak 10 km.';
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+    );
+};
 
 const initWebGis = () => {
     if (!mapContainer.value) return;
@@ -52,7 +134,7 @@ const initWebGis = () => {
     // Inisialisasi Peta Leaflet
     map = L.map(mapContainer.value, {
         center: storeCoords,
-        zoom: 12,
+        zoom: 13,
         zoomControl: true,
         scrollWheelZoom: true,
     });
@@ -94,7 +176,7 @@ const initWebGis = () => {
             <p style="margin: 0 0 8px 0; font-size: 11px; color: #475569; line-height: 1.4;">${storeAddress}</p>
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; font-size: 10px; margin-bottom: 8px;">
                 <p style="margin: 0 0 2px 0;"><strong>Jam Operasional:</strong> 07.00 - 17.00 WIB</p>
-                <p style="margin: 0;"><strong>Kapasitas Stok:</strong> 500+ Ton Material SNI</p>
+                <p style="margin: 0;"><strong>Batas Pengiriman:</strong> Radius Maksimal 10 km</p>
             </div>
             <a href="https://maps.google.com/?q=${encodeURIComponent(storeAddress)}" target="_blank" style="display: block; text-align: center; background: #ea580c; color: white; padding: 6px 12px; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 11px;">
                 Buka Rute Google Maps ↗
@@ -104,55 +186,37 @@ const initWebGis = () => {
 
     storeMarker.bindPopup(popupHtml).openPopup();
 
-    // Layer Analisis Spasial GIS: Buffer Zona 1 (Radius 5 km)
-    circleZone1 = L.circle(storeCoords, {
+    // Layer Analisis Spasial GIS: Satu-satunya Zona Layanan Pengiriman (Radius Maksimal 10 km)
+    circleZone10km = L.circle(storeCoords, {
         color: '#10b981',
         fillColor: '#10b981',
         fillOpacity: 0.16,
-        radius: 5000,
-        weight: 2,
+        radius: MAX_DELIVERY_RADIUS_METERS,
+        weight: 2.5,
         dashArray: '6, 6',
     }).addTo(map);
 
-    circleZone1.bindTooltip(
-        '<b>Zona 1 (Radius 5 km)</b><br>Tanjung Karang, Way Halim, Sukarame, Kedaton.<br><i>Pengiriman Sameday Pickup & Promo Bebas Ongkir</i>',
+    circleZone10km.bindTooltip(
+        '<b>Area Layanan Pengiriman (Radius Maks. 10 km)</b><br>Tanjung Karang, Way Halim, Sukarame, Kedaton, Rajabasa, Kemiling, Teluk Betung, Jati Agung.<br><i>Hanya melayani pengiriman dalam radius maksimal 10 km</i>',
         { sticky: true }
     );
 
-    // Layer Analisis Spasial GIS: Buffer Zona 2 (Radius 12 km)
-    circleZone2 = L.circle(storeCoords, {
-        color: '#f97316',
-        fillColor: '#f97316',
-        fillOpacity: 0.08,
-        radius: 12000,
-        weight: 2,
-        dashArray: '8, 8',
-    }).addTo(map);
+    map.fitBounds(circleZone10km.getBounds(), { padding: [30, 30] });
 
-    circleZone2.bindTooltip(
-        '<b>Zona 2 (Radius 12 km)</b><br>Rajabasa, Natar, Jati Agung / ITERA, Teluk Betung.<br><i>Pengiriman Armada Truk Engkel Material Berat</i>',
-        { sticky: true }
-    );
+    // Klik peta untuk cek apakah titik tujuan berada di dalam radius 10 km
+    map.on('click', (e) => {
+        checkPointDelivery(e.latlng, 'Titik Lokasi Tujuan');
+    });
 };
 
-// Toggle Layer GIS
-const toggleZone1 = () => {
-    showZone1.value = !showZone1.value;
-    if (!map || !circleZone1) return;
-    if (showZone1.value) {
-        circleZone1.addTo(map);
+// Toggle Layer GIS Radius 10 km
+const toggleRadius10km = () => {
+    showRadius10km.value = !showRadius10km.value;
+    if (!map || !circleZone10km) return;
+    if (showRadius10km.value) {
+        circleZone10km.addTo(map);
     } else {
-        map.removeLayer(circleZone1);
-    }
-};
-
-const toggleZone2 = () => {
-    showZone2.value = !showZone2.value;
-    if (!map || !circleZone2) return;
-    if (showZone2.value) {
-        circleZone2.addTo(map);
-    } else {
-        map.removeLayer(circleZone2);
+        map.removeLayer(circleZone10km);
     }
 };
 
@@ -162,9 +226,9 @@ const focusStore = () => {
     if (storeMarker) storeMarker.openPopup();
 };
 
-const fitAllZones = () => {
-    if (!map || !circleZone2) return;
-    map.fitBounds(circleZone2.getBounds(), { padding: [30, 30], animate: true });
+const fitRadiusZone = () => {
+    if (!map || !circleZone10km) return;
+    map.fitBounds(circleZone10km.getBounds(), { padding: [30, 30], animate: true });
 };
 
 onMounted(() => {
@@ -215,7 +279,7 @@ const faqs = [
         icon: ShoppingCart,
         question: 'Apakah ada minimum pembelian?',
         answer:
-            'Tidak ada minimum pembelian untuk pengambilan langsung di toko (self-pickup). Namun untuk layanan pengiriman, minimum pembelian adalah Rp 500.000 untuk Zona 1 (dalam kota Bandar Lampung) dan Rp 1.000.000 untuk Zona 2 (pinggiran kota/luar kota). Hal ini dikarenakan biaya armada dan tenaga angkut yang perlu diperhitungkan.',
+            'Tidak ada minimum pembelian untuk pengambilan langsung di toko (self-pickup). Namun untuk layanan pengiriman armada toko, kami hanya melayani pengiriman dalam radius maksimal 10 km dari toko dengan minimum pembelian Rp 500.000. Di luar radius 10 km, pembeli dapat mengambil material langsung di toko.',
     },
 ];
 
@@ -370,35 +434,35 @@ const operasionalHours = [
                         </div>
                         <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
                             <Compass class="w-5 h-5 text-primary" />
-                            Peta Spasial & Radius Jangkauan Armada
+                            Peta Spasial & Radius Pengiriman (Maks. 10 km)
                         </h2>
                         <p class="text-slate-500 text-xs mt-1">
-                            Pusat Gudang: <span class="font-semibold text-slate-700">{{ setting?.store_address ?? 'Jl. Soekarno-Hatta No. 88, By Pass, Kota Bandar Lampung' }}</span>
+                            Pusat Gudang: <span class="font-semibold text-slate-700">{{ setting?.store_address ?? 'Jl. Soekarno-Hatta No. 88, By Pass, Kota Bandar Lampung' }}</span> • <span class="font-semibold text-emerald-700">Klik di mana saja pada peta untuk cek jarak pengiriman</span>
                         </p>
                     </div>
 
                     <!-- GIS Interactive Toolbar -->
                     <div class="flex flex-wrap items-center gap-2">
-                        <!-- Toggle Zona 1 -->
+                        <!-- Toggle Radius 10 km -->
                         <button
                             type="button"
-                            @click="toggleZone1"
-                            :class="showZone1 ? 'bg-emerald-50 text-emerald-800 border-emerald-300 font-bold' : 'bg-slate-100 text-slate-400 border-slate-200'"
+                            @click="toggleRadius10km"
+                            :class="showRadius10km ? 'bg-emerald-50 text-emerald-800 border-emerald-300 font-bold' : 'bg-slate-100 text-slate-400 border-slate-200'"
                             class="px-3 py-1.5 rounded-xl border text-xs transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
                         >
-                            <span class="w-2.5 h-2.5 rounded-full" :class="showZone1 ? 'bg-emerald-500' : 'bg-slate-300'"></span>
-                            <span>Zona 1 (5 km)</span>
+                            <span class="w-2.5 h-2.5 rounded-full" :class="showRadius10km ? 'bg-emerald-500' : 'bg-slate-300'"></span>
+                            <span>Radius Layanan (10 km)</span>
                         </button>
 
-                        <!-- Toggle Zona 2 -->
+                        <!-- Cek Lokasi Saya (GPS) -->
                         <button
                             type="button"
-                            @click="toggleZone2"
-                            :class="showZone2 ? 'bg-orange-50 text-orange-800 border-orange-300 font-bold' : 'bg-slate-100 text-slate-400 border-slate-200'"
-                            class="px-3 py-1.5 rounded-xl border text-xs transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                            @click="locateMyPosition"
+                            :disabled="isLocating"
+                            class="px-3 py-1.5 bg-primary hover:bg-primary-600 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer disabled:opacity-60"
                         >
-                            <span class="w-2.5 h-2.5 rounded-full" :class="showZone2 ? 'bg-orange-500' : 'bg-slate-300'"></span>
-                            <span>Zona 2 (12 km)</span>
+                            <MapPin class="w-3.5 h-3.5" />
+                            <span>{{ isLocating ? 'Mendeteksi...' : 'Cek Lokasi Saya' }}</span>
                         </button>
 
                         <!-- Fokus Toko -->
@@ -411,16 +475,39 @@ const operasionalHours = [
                             <span>Titik Toko</span>
                         </button>
 
-                        <!-- Fit Bounds Seluruh Zona -->
+                        <!-- Fit Bounds Zona 10 km -->
                         <button
                             type="button"
-                            @click="fitAllZones"
+                            @click="fitRadiusZone"
                             class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer"
                         >
                             <ZoomIn class="w-3.5 h-3.5" />
-                            <span>Semua Zona</span>
+                            <span>Area 10 km</span>
                         </button>
                     </div>
+                </div>
+
+                <!-- Status Hasil Pengecekan Jarak -->
+                <div
+                    v-if="checkedLocation || locationError"
+                    class="px-6 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs"
+                    :class="locationError ? 'bg-amber-50 text-amber-800' : (checkedLocation?.isWithinRadius ? 'bg-emerald-50 text-emerald-900' : 'bg-red-50 text-red-900')"
+                >
+                    <template v-if="locationError">
+                        <span class="font-semibold">{{ locationError }}</span>
+                    </template>
+                    <template v-else-if="checkedLocation">
+                        <div class="flex items-center gap-2">
+                            <CheckCircle2 v-if="checkedLocation.isWithinRadius" class="w-4 h-4 text-emerald-600 shrink-0" />
+                            <XCircle v-else class="w-4 h-4 text-red-600 shrink-0" />
+                            <span>
+                                <strong>{{ checkedLocation.label }}</strong> — Jarak dari toko: <strong>{{ checkedLocation.distanceKm }} km</strong>.
+                                <span v-if="checkedLocation.isWithinRadius" class="font-bold">Lokasi Anda masuk jangkauan pengiriman (≤ 10 km).</span>
+                                <span v-else class="font-bold">Di luar jangkauan! Pengiriman hanya melayani radius maksimal 10 km.</span>
+                            </span>
+                        </div>
+                        <span class="text-[11px] opacity-75 font-mono">({{ checkedLocation.lat }}, {{ checkedLocation.lng }})</span>
+                    </template>
                 </div>
 
                 <!-- Leaflet Map Container -->
@@ -431,20 +518,20 @@ const operasionalHours = [
                     <div class="absolute bottom-4 left-4 z-[400] bg-white/95 backdrop-blur-md p-3.5 rounded-2xl border border-slate-200/90 shadow-lg max-w-xs text-xs space-y-2 pointer-events-auto">
                         <p class="font-bold text-slate-900 flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
                             <Layers class="w-3.5 h-3.5 text-primary" />
-                            <span>Legenda Analisis Zonasi</span>
+                            <span>Legenda Jangkauan 10 km</span>
                         </p>
                         <div class="space-y-1.5 text-[11px]">
                             <div class="flex items-center gap-2">
                                 <span class="w-3 h-3 rounded-full bg-emerald-500/20 border-2 border-emerald-500 shrink-0"></span>
-                                <span class="text-slate-700"><strong>Zona 1 (Radius 5 km):</strong> Pickup Sameday</span>
+                                <span class="text-slate-700"><strong>Radius ≤ 10 km:</strong> Area Layanan Pengiriman</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="w-3 h-3 rounded-full bg-orange-500/20 border-2 border-orange-500 shrink-0"></span>
-                                <span class="text-slate-700"><strong>Zona 2 (Radius 12 km):</strong> Truk Engkel Berat</span>
+                                <span class="w-3 h-3 rounded-full bg-red-500/20 border-2 border-red-500 shrink-0"></span>
+                                <span class="text-slate-700"><strong>Radius &gt; 10 km:</strong> Tidak Melayani Pengiriman</span>
                             </div>
                             <div class="flex items-center gap-2 pt-0.5">
                                 <span class="text-sm shrink-0">🏢</span>
-                                <span class="text-slate-700"><strong>Gudang & Toko:</strong> Stok 500+ Ton</span>
+                                <span class="text-slate-700"><strong>Gudang & Toko:</strong> Titik Pusat (0 km)</span>
                             </div>
                         </div>
                     </div>
