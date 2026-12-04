@@ -16,6 +16,7 @@ import {
     Package,
     Check,
     BadgePercent,
+    Phone,
 } from 'lucide-vue-next';
 
 const props = defineProps({

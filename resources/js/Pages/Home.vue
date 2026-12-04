@@ -31,6 +31,7 @@ const props = defineProps({
     categories: Array,
     featuredMaterials: Array,
     totalActiveMaterials: Number,
+    shippingConfig: Object,
     heroMaterials: Object,
 });
 
