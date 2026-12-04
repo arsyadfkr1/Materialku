@@ -292,7 +292,7 @@ const statusOptions = [
                             </div>
                         </div>
                         <p class="text-2xl font-black text-amber-600">{{ stats?.menunggu_konfirmasi || 0 }}</p>
-                        <p class="text-[11px] text-amber-600 font-semibold mt-1">⚡ Perlu tindakan</p>
+                        <p class="text-[11px] text-amber-600 font-semibold mt-1">Perlu tindakan</p>
                     </div>
 
                     <!-- Diproses -->
@@ -491,6 +491,9 @@ const statusOptions = [
                                         <p class="text-[11px] text-slate-400 truncate mt-1 flex items-start gap-1" :title="order.address">
                                             <MapPin class="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
                                             <span class="truncate">{{ order.address }}</span>
+                                        </p>
+                                        <p v-if="order.distance_km" class="text-[10px] font-semibold text-primary mt-1">
+                                            {{ order.distance_km }} km • {{ order.shipping_zone }}
                                         </p>
                                     </td>
 
@@ -723,6 +726,14 @@ const statusOptions = [
                                     </tr>
                                 </tbody>
                                 <tfoot class="bg-orange-50/40 border-t border-orange-100">
+                                    <tr v-if="selectedOrder.distance_km">
+                                        <td colspan="3" class="py-2 px-4 font-semibold text-slate-600 text-right">
+                                            Ongkir Zona Per Km ({{ selectedOrder.distance_km }} km · {{ selectedOrder.shipping_zone }} · {{ selectedOrder.shipping_fleet === 'engkel' ? 'Truk Engkel' : 'Pickup' }}):
+                                        </td>
+                                        <td class="py-2 px-4 font-bold text-slate-800 text-right">
+                                            {{ Number(selectedOrder.shipping_cost) === 0 ? 'GRATIS ONGKIR' : formatRupiah(selectedOrder.shipping_cost) }}
+                                        </td>
+                                    </tr>
                                     <tr>
                                         <td colspan="3" class="py-3 px-4 font-bold text-slate-800 text-right">
                                             Total Estimasi Belanja Material:

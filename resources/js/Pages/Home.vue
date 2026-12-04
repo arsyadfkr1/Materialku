@@ -22,15 +22,49 @@ import {
     Info,
     ExternalLink,
     BrickWall,
-    DoorClosed
+    DoorClosed,
+    Building2
 } from 'lucide-vue-next';
 
 const props = defineProps({
     setting: Object,
     categories: Array,
     featuredMaterials: Array,
+    totalActiveMaterials: Number,
+    shippingConfig: Object,
     heroMaterials: Object,
 });
+
+const categoryVisualMeta = {
+    keramik: {
+        icon: Layers,
+        subtitle: 'Lantai, Dinding, Granit & Anti Selip',
+        accent: 'bg-primary-50 text-primary',
+    },
+    'cat-pelapis': {
+        icon: Sparkles,
+        subtitle: 'Cat Interior, Eksterior & Primer Alkali',
+        accent: 'bg-amber-50 text-amber-700',
+    },
+    'semen-mortar': {
+        icon: BrickWall,
+        subtitle: 'Semen PCC, Perekat Hebel & Acian',
+        accent: 'bg-slate-100 text-secondary-800',
+    },
+    'besi-baja': {
+        icon: ShieldCheck,
+        subtitle: 'Besi Beton SNI, Ulir & Baja Ringan',
+        accent: 'bg-emerald-50 text-tertiary-700',
+    },
+};
+
+const getCategoryMeta = (slug) => {
+    return categoryVisualMeta[slug] || {
+        icon: Layers,
+        subtitle: 'Material Bangunan Terverifikasi',
+        accent: 'bg-slate-100 text-secondary-800',
+    };
+};
 
 const cart = useCartStore();
 
@@ -160,38 +194,98 @@ const addProductDirect = (product) => {
     <PublicLayout :setting="setting">
         <Head title="MATERIALKU - Web Pemesanan Produk Material Bangunan" />
 
-        <!-- 1. HERO SECTION -->
-        <section class="relative bg-gradient-to-b from-white via-slate-50 to-[#F8FAFC] pt-10 pb-16 lg:pt-14 lg:pb-24 border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- 1. INFORMASI TOKO RESMI (DI BAGIAN ATAS BERANDA) -->
+        <section id="informasi-toko" class="bg-secondary-950 text-white border-b border-secondary-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                        <div class="flex items-center gap-3 shrink-0">
+                            <div class="w-11 h-11 rounded-xl bg-primary/15 border border-primary/30 text-primary-300 flex items-center justify-center shrink-0">
+                                <Building2 class="w-5 h-5" />
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-primary-300">
+                                        Toko Fisik &amp; Gudang Resmi
+                                    </span>
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                        Stok Siap Kirim
+                                    </span>
+                                </div>
+                                <h2 class="font-headline font-extrabold text-base sm:text-lg text-white leading-tight">
+                                    {{ setting?.store_name || 'TB. Mandiri Sejahtera Abadi' }}
+                                </h2>
+                            </div>
+                        </div>
+
+                        <div class="hidden sm:block w-px h-10 bg-secondary-800"></div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-slate-300">
+                            <div class="flex items-start gap-2">
+                                <MapPin class="w-3.5 h-3.5 text-primary-400 shrink-0 mt-0.5" />
+                                <span class="leading-snug">{{ setting?.store_address || 'Jl. Soekarno-Hatta No. 88, By Pass, Kota Bandar Lampung' }}</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <Clock class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                                <span class="leading-snug">Senin–Sabtu 07.30–17.00 · Minggu 08.00–14.00 WIB</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <a
+                            :href="`https://wa.me/${setting?.store_whatsapp || '6281234567890'}?text=${encodeURIComponent('Halo Admin ' + (setting?.store_name || 'TB. Mandiri Sejahtera Abadi') + ', saya ingin menanyakan stok material dan pengiriman.')}`"
+                            target="_blank"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-tertiary-600 hover:bg-tertiary-500 text-white rounded-xl text-xs font-bold transition shadow-xs"
+                        >
+                            <MessageSquare class="w-3.5 h-3.5" />
+                            <span>WhatsApp Toko (+{{ setting?.store_whatsapp || '6281234567890' }})</span>
+                        </a>
+
+                        <Link
+                            :href="route('contact.index')"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 bg-secondary-900 hover:bg-secondary-800 text-slate-200 border border-secondary-700 rounded-xl text-xs font-bold transition"
+                        >
+                            <span>Peta Zona Per Km &amp; Kontak</span>
+                            <ArrowRight class="w-3.5 h-3.5 text-primary-400" />
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HERO SECTION -->
+        <section class="relative bg-gradient-to-b from-white via-slate-50/70 to-[#F8FAFC] pt-10 pb-16 lg:pt-14 lg:pb-20 border-b border-slate-200 overflow-hidden">
+            <div class="absolute inset-0 bg-[linear-gradient(to_right,#e2e8f028_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f028_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none"></div>
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                     
                     <!-- Left Column: Copywriting & Value Propositions -->
                     <div class="lg:col-span-7 space-y-6">
                         <!-- Small Badge -->
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary-50 border border-primary-200 text-primary-700 text-xs font-bold tracking-wide">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-secondary-800 text-xs font-bold tracking-wide shadow-2xs">
                             <Truck class="w-4 h-4 text-primary" />
-                            <span>Pengiriman via Armada Sendiri (Truk, Pickup & Tronton)</span>
+                            <span>Pengiriman Armada Mandiri · Zona Jarak Per Km (Maks. {{ shippingConfig?.max_order_distance_km ?? 25 }} km)</span>
                         </div>
 
                         <!-- Main Headline -->
-                        <h1 class="font-headline font-extrabold text-3xl sm:text-4xl lg:text-5xl text-secondary-900 tracking-tight leading-[1.15]">
+                        <h1 class="font-headline font-extrabold text-3xl sm:text-4xl lg:text-[44px] text-secondary-900 tracking-tight leading-[1.12]">
                             Hitung Material Akurat, <br class="hidden sm:inline" />
-                            <span class="text-primary underline decoration-primary-200 decoration-wavy decoration-2">
-                                Belanja Bangunan
-                            </span>
+                            <span class="text-primary">Belanja Bangunan</span>
                             Tanpa Ribet Bikin Akun.
                         </h1>
 
                         <!-- Subtitle -->
                         <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl font-normal">
-                            Masukkan ukuran luas bidang kerja & kalkulasi otomatis sampai ke sub-satuan dus atau kaleng. Sudah teroptimasi dengan cadangan/waste dispensasi. Format pesanan langsung terintegrasi reguler WhatsApp toko resmi mitra.
+                            Masukkan dimensi bidang pekerjaan dan hitung otomatis hingga satuan dus atau kaleng dengan cadangan waste terukur. Estimasi ongkir dihitung transparan per kilometer langsung ke WhatsApp resmi toko.
                         </p>
 
                         <!-- CTA Buttons -->
-                        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                        <div class="flex flex-wrap items-center gap-3.5 pt-1">
                             <Link
                                 :href="route('calculator.index')"
-                                class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-primary hover:bg-primary-600 text-white font-headline font-bold text-sm rounded-xl shadow-lg shadow-primary/25 transition transform hover:-translate-y-0.5"
+                                class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-primary hover:bg-primary-600 text-white font-headline font-bold text-sm rounded-xl shadow-md shadow-primary/20 transition"
                             >
                                 <Calculator class="w-4 h-4" />
                                 <span>Mulai Kalkulator Proyek</span>
@@ -199,51 +293,52 @@ const addProductDirect = (product) => {
 
                             <Link
                                 :href="route('catalog.index')"
-                                class="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white hover:bg-slate-50 text-secondary-800 border-2 border-slate-300 font-headline font-bold text-sm rounded-xl transition hover:border-slate-400"
+                                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white hover:bg-slate-50 text-secondary-900 border border-slate-300 font-headline font-bold text-sm rounded-xl transition hover:border-secondary-900 shadow-2xs"
                             >
-                                <span>Lihat Semua Kategori Toko</span>
+                                <span>Jelajahi Katalog Lengkap</span>
+                                <ArrowRight class="w-4 h-4 text-slate-500" />
                             </Link>
                         </div>
 
                         <!-- 4 Selling Points Badges -->
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-slate-200/80">
-                            <div class="p-3 bg-white rounded-xl border border-slate-200/80 shadow-xs">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-slate-200/90">
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs">
                                 <div class="w-7 h-7 rounded-lg bg-primary-50 text-primary flex items-center justify-center mb-2">
                                     <ShieldCheck class="w-4 h-4" />
                                 </div>
-                                <h4 class="font-bold text-xs text-secondary-900">100% Produk Asli</h4>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Langsung dari pabrik</p>
+                                <h4 class="font-bold text-xs text-secondary-900">100% Produk SNI</h4>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Langsung dari distributor</p>
                             </div>
 
-                            <div class="p-3 bg-white rounded-xl border border-slate-200/80 shadow-xs">
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs">
                                 <div class="w-7 h-7 rounded-lg bg-tertiary-50 text-tertiary-600 flex items-center justify-center mb-2">
                                     <CheckCircle2 class="w-4 h-4" />
                                 </div>
-                                <h4 class="font-bold text-xs text-secondary-900">Transaksi Aman</h4>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Harga resmi server</p>
+                                <h4 class="font-bold text-xs text-secondary-900">Harga Resmi Server</h4>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Tervalidasi saat checkout</p>
                             </div>
 
-                            <div class="p-3 bg-white rounded-xl border border-slate-200/80 shadow-xs">
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs">
+                                <div class="w-7 h-7 rounded-lg bg-slate-100 text-secondary-800 flex items-center justify-center mb-2">
+                                    <MapPin class="w-4 h-4" />
+                                </div>
+                                <h4 class="font-bold text-xs text-secondary-900">Ongkir Per Km</h4>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Batas kirim maks. {{ shippingConfig?.max_order_distance_km ?? 25 }} km</p>
+                            </div>
+
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs">
                                 <div class="w-7 h-7 rounded-lg bg-primary-50 text-primary flex items-center justify-center mb-2">
                                     <MessageSquare class="w-4 h-4" />
                                 </div>
-                                <h4 class="font-bold text-xs text-secondary-900">Konfirmasi WA</h4>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Format order otomatis</p>
-                            </div>
-
-                            <div class="p-3 bg-white rounded-xl border border-slate-200/80 shadow-xs">
-                                <div class="w-7 h-7 rounded-lg bg-secondary-100 text-secondary-800 flex items-center justify-center mb-2">
-                                    <Sparkles class="w-4 h-4" />
-                                </div>
-                                <h4 class="font-bold text-xs text-secondary-900">Bebas Bikin Akun</h4>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Checkout tamu instan</p>
+                                <h4 class="font-bold text-xs text-secondary-900">Order Tamu Cepat</h4>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Otomatis ke WhatsApp</p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Right Column: Interactive Quick Calculator Card -->
                     <div class="lg:col-span-5">
-                        <div class="bg-white rounded-2xl shadow-xl border border-slate-200/90 overflow-hidden">
+                        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
                             <!-- Card Header -->
                             <div class="bg-secondary-900 text-white p-5 flex items-center justify-between">
                                 <div class="flex items-center gap-2.5">
@@ -252,11 +347,11 @@ const addProductDirect = (product) => {
                                     </div>
                                     <div>
                                         <h3 class="font-headline font-bold text-base">Kalkulator Cepat Ruang</h3>
-                                        <p class="text-xs text-slate-400">Estimasi akurat satuan jual & biaya</p>
+                                        <p class="text-xs text-slate-400">Estimasi akurat satuan jual &amp; biaya</p>
                                     </div>
                                 </div>
-                                <span class="inline-flex items-center gap-1 bg-tertiary-500/20 text-tertiary-400 border border-tertiary-500/30 text-[11px] font-semibold px-2 py-0.5 rounded-full">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-tertiary-400 animate-ping"></span>
+                                <span class="inline-flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                                     Live Hitung
                                 </span>
                             </div>
@@ -467,202 +562,83 @@ const addProductDirect = (product) => {
             </div>
         </section>
 
-        <!-- 2. TOKO FISIK MITRA & GUDANG MATERIAL (HUBUNGI TOKO) -->
-        <section id="kontak-toko" class="py-12 bg-[#F8FAFC] border-b border-slate-200 scroll-mt-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-sm">
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                        <div class="lg:col-span-7 space-y-5">
-                            <span class="bg-primary-50 text-primary-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                                LOKASI GUDANG & TOKO FISIK
-                            </span>
-                            <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900">
-                                TB. Mandiri Sejahtera Abadi
-                            </h2>
-                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                Gedung pusat keagenan semen, keramik grosir, cat dinding, serta besi konstruksi bersertifikasi SNI. Memiliki armada truk mandiri siap kirim ke seluruh wilayah Lampung.
-                            </p>
-
-                            <div class="space-y-3 pt-2 text-xs text-slate-600">
-                                <div class="flex items-start gap-3">
-                                    <MapPin class="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                                    <div>
-                                        <p class="font-bold text-secondary-900">Alamat Toko & Gudang:</p>
-                                        <p>{{ setting?.store_address || 'Jl. Soekarno-Hatta No. 88, By Pass, Kota Bandar Lampung' }}</p>
-                                    </div>
-                                </div>
-                                <div class="flex items-start gap-3">
-                                    <Clock class="w-4 h-4 text-tertiary-600 shrink-0 mt-0.5" />
-                                    <div>
-                                        <p class="font-bold text-secondary-900">Jam Operasional Layanan Toko:</p>
-                                        <p>Senin - Sabtu: 07.30 - 17.00 WIB • Minggu: 08.00 - 14.00 WIB</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="pt-2 flex flex-wrap gap-3">
-                                <a
-                                    :href="`https://wa.me/${setting?.store_whatsapp || '6281234567890'}?text=${encodeURIComponent('Halo Toko Mandiri Sejahtera, saya ingin tanya ketersediaan stok...')}`"
-                                    target="_blank"
-                                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-tertiary-600 hover:bg-tertiary-500 text-white rounded-xl text-xs font-bold transition shadow-sm"
-                                >
-                                    <MessageSquare class="w-4 h-4" />
-                                    <span>Chat Langsung Admin Toko</span>
-                                </a>
-
-                                <Link
-                                    :href="route('contact.index')"
-                                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-50 text-secondary-900 border border-slate-300 rounded-xl text-xs font-bold transition shadow-xs group"
-                                >
-                                    <span>Buka Peta & Info Lengkap</span>
-                                    <ArrowRight class="w-4 h-4 text-primary group-hover:translate-x-0.5 transition" />
-                                </Link>
-                            </div>
-                        </div>
-
-                        <!-- Warehouse Photo Card (Sesuai Wireframe Toko & Gudang) -->
-                        <div class="lg:col-span-5 relative rounded-2xl overflow-hidden shadow-lg border border-slate-200 group h-full min-h-[280px] bg-slate-900">
-                            <img
-                                src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=900&auto=format&fit=crop"
-                                alt="Gedung Pusat Toko TB. Mandiri Sejahtera Abadi"
-                                class="w-full h-full object-cover min-h-[280px] group-hover:scale-105 transition duration-500 opacity-90"
-                            />
-                            <!-- Elegant Dark Gradient Overlay (Hanya di bawah untuk keterbacaan teks) -->
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
-
-                            <!-- Badges Overlay -->
-                            <div class="absolute top-4 left-4">
-                                <span class="bg-primary/95 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
-                                    GUDANG PUSAT 500+ TON
-                                </span>
-                            </div>
-
-                            <div class="absolute bottom-4 left-4 right-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                                <span class="bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700/80 font-bold text-xs text-white shadow-md">
-                                    🏢 Gedung Pusat Toko TB. Mandiri Sejahtera
-                                </span>
-                                <span class="bg-tertiary-600/95 text-white px-2.5 py-1 rounded-lg font-bold text-[11px] shadow-sm flex items-center gap-1.5">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                                    Stok Siap Kirim
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. KATEGORI MATERIAL TERBANYAK DICARI -->
+        <!-- 3. KATEGORI MATERIAL TERBANYAK (DATA VALID DATABASE) -->
         <section class="py-16 bg-white border-b border-slate-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="text-primary font-bold text-xs uppercase tracking-widest font-headline">
-                        TEMUKAN MATERIAL KEBUTUHAN ANDA
-                    </span>
-                    <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900 mt-1">
-                        Kategori Material Terbanyak Dicari
-                    </h2>
-                    <p class="text-sm text-slate-500 mt-2">
-                        Pilih kategori untuk melihat katalog lengkap, estimasi harga grosir, serta ketersediaan stok fisik toko.
-                    </p>
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                    <div>
+                        <span class="text-primary font-bold text-xs uppercase tracking-widest font-headline">
+                            DATA KATALOG & PERMINTAAN AKTUAL
+                        </span>
+                        <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900 mt-1">
+                            Kategori Material Terbanyak
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-2 max-w-2xl">
+                            Disusun langsung dari {{ totalActiveMaterials || 0 }} material aktif di katalog serta akumulasi unit pesanan valid toko.
+                        </p>
+                    </div>
+                    <Link
+                        :href="route('catalog.index')"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline shrink-0"
+                    >
+                        <span>Lihat Semua Katalog</span>
+                        <ArrowRight class="w-4 h-4" />
+                    </Link>
                 </div>
 
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                    <!-- Category 1: Keramik & Granit -->
+                <div
+                    v-if="categories && categories.length > 0"
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+                >
                     <Link
-                        :href="route('catalog.index', { category: 'keramik' })"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
+                        v-for="(cat, idx) in categories"
+                        :key="cat.id"
+                        :href="route('catalog.index', { category: cat.slug })"
+                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/50 hover:shadow-lg transition group flex flex-col justify-between gap-4"
                     >
-                        <div class="w-14 h-14 rounded-2xl bg-primary-50 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <Layers class="w-7 h-7" />
+                        <div class="flex items-start justify-between gap-3">
+                            <div
+                                :class="getCategoryMeta(cat.slug).accent"
+                                class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition duration-300"
+                            >
+                                <component :is="getCategoryMeta(cat.slug).icon" class="w-6 h-6" />
+                            </div>
+                            <span
+                                :class="idx === 0 ? 'bg-primary text-white' : 'bg-white text-slate-600 border border-slate-200'"
+                                class="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider"
+                            >
+                                #{{ idx + 1 }} Terbanyak
+                            </span>
                         </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Keramik & Granit
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            Lantai 60x60, Dinding, Subway, Plin
-                        </p>
-                    </Link>
 
-                    <!-- Category 2: Semen & Mortar -->
-                    <Link
-                        :href="route('catalog.index', { category: 'semen-mortar' })"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
-                    >
-                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-secondary-700 flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <BrickWall class="w-7 h-7" />
+                        <div>
+                            <h3 class="font-headline font-bold text-base text-secondary-900 group-hover:text-primary transition">
+                                {{ cat.name }}
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-1 line-clamp-2">
+                                {{ getCategoryMeta(cat.slug).subtitle }}
+                            </p>
                         </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Semen & Mortar
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            PCC 50kg, Mortar Perekat Bata, Acian
-                        </p>
-                    </Link>
 
-                    <!-- Category 3: Cat & Waterproofing -->
-                    <Link
-                        :href="route('catalog.index', { category: 'cat-pelapis' })"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
-                    >
-                        <div class="w-14 h-14 rounded-2xl bg-primary-50 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <Sparkles class="w-7 h-7" />
+                        <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                            <div>
+                                <span class="font-extrabold text-secondary-900 tabular-nums">{{ cat.materials_count }}</span>
+                                <span class="text-slate-500 ml-1">Produk Aktif</span>
+                            </div>
+                            <div class="text-right">
+                                <span v-if="cat.total_ordered_qty > 0" class="font-bold text-tertiary-700 tabular-nums">
+                                    {{ cat.total_ordered_qty }} unit dipesan
+                                </span>
+                                <span v-else-if="cat.min_price" class="font-semibold text-slate-600 tabular-nums">
+                                    Mulai {{ formatRupiah(cat.min_price) }}
+                                </span>
+                            </div>
                         </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Cat & Waterproofing
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            Interior, Eksterior, Anti Bocor
-                        </p>
                     </Link>
+                </div>
 
-                    <!-- Category 4: Baja Ringan & Besi -->
-                    <Link
-                        :href="route('catalog.index', { category: 'besi-baja' })"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
-                    >
-                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-secondary-700 flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <ShieldCheck class="w-7 h-7" />
-                        </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Baja Ringan & Besi
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            Besi Beton SNI, Kanal C, Hollow
-                        </p>
-                    </Link>
-
-                    <!-- Category 5: Atap & Plafon -->
-                    <Link
-                        :href="route('catalog.index')"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
-                    >
-                        <div class="w-14 h-14 rounded-2xl bg-primary-50 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <Layers class="w-7 h-7" />
-                        </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Atap & Plafon
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            Spandek, Genteng Metal, Gypsum
-                        </p>
-                    </Link>
-
-                    <!-- Category 6: Pintu & Sanitary -->
-                    <Link
-                        :href="route('catalog.index')"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/40 hover:shadow-lg transition group flex flex-col items-center text-center"
-                    >
-                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-secondary-700 flex items-center justify-center mb-3 group-hover:scale-110 transition duration-300">
-                            <DoorClosed class="w-7 h-7" />
-                        </div>
-                        <h3 class="font-headline font-bold text-sm text-secondary-900 group-hover:text-primary transition">
-                            Pintu & Sanitary
-                        </h3>
-                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                            Pintu PVC, Closet, Pipa & Kran
-                        </p>
-                    </Link>
+                <div v-else class="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-500">
+                    Belum ada kategori material aktif di katalog saat ini.
                 </div>
             </div>
         </section>
@@ -682,122 +658,132 @@ const addProductDirect = (product) => {
                         </h2>
                     </div>
 
-                    <!-- Category Filter Buttons -->
+                    <!-- Category Filter Buttons (Dinamis dari DB) -->
                     <div class="flex flex-wrap items-center gap-2">
                         <button
                             @click="selectedCategoryFilter = 'all'"
                             :class="selectedCategoryFilter === 'all' ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
                             class="px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-xs"
                         >
-                            Semua Produk
+                            Semua ({{ totalActiveMaterials || featuredMaterials?.length || 0 }})
                         </button>
                         <button
-                            @click="selectedCategoryFilter = 'keramik'"
-                            :class="selectedCategoryFilter === 'keramik' ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
+                            v-for="cat in categories"
+                            :key="cat.id"
+                            @click="selectedCategoryFilter = cat.slug"
+                            :class="selectedCategoryFilter === cat.slug ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
                             class="px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-xs"
                         >
-                            Keramik & Granit
-                        </button>
-                        <button
-                            @click="selectedCategoryFilter = 'cat-pelapis'"
-                            :class="selectedCategoryFilter === 'cat-pelapis' ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
-                            class="px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-xs"
-                        >
-                            Cat & Pelapis
-                        </button>
-                        <button
-                            @click="selectedCategoryFilter = 'semen-mortar'"
-                            :class="selectedCategoryFilter === 'semen-mortar' ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
-                            class="px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-xs"
-                        >
-                            Semen & Mortar
+                            {{ cat.name }} ({{ cat.materials_count }})
                         </button>
                     </div>
                 </div>
 
                 <!-- Products Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     <div
                         v-for="mat in filteredFeaturedMaterials"
                         :key="mat.id"
-                        class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition duration-300 flex flex-col group"
+                        class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-lg hover:border-slate-300 transition duration-300 flex flex-col group"
                     >
-                        <!-- Card Image / Placeholder Area -->
-                        <div class="relative h-48 bg-slate-100 overflow-hidden flex items-center justify-center p-4">
-                            <!-- Visual representation / Placeholder image -->
-                            <div class="text-slate-300 group-hover:scale-105 transition duration-300">
-                                <Layers v-if="mat.calculation_type === 'ceramic'" class="w-20 h-20 text-slate-300" />
-                                <Sparkles v-else-if="mat.calculation_type === 'paint'" class="w-20 h-20 text-slate-300" />
-                                <Building2 v-else class="w-20 h-20 text-slate-300" />
+                        <!-- Card Image Area -->
+                        <Link
+                            :href="route('catalog.show', mat.slug)"
+                            class="relative h-44 bg-slate-100 overflow-hidden flex items-center justify-center"
+                        >
+                            <img
+                                v-if="mat.image_path"
+                                :src="mat.image_path"
+                                :alt="mat.name"
+                                loading="lazy"
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            />
+                            <div v-else class="text-slate-300">
+                                <Layers v-if="mat.calculation_type === 'ceramic'" class="w-16 h-16" />
+                                <Sparkles v-else-if="mat.calculation_type === 'paint'" class="w-16 h-16" />
+                                <Building2 v-else class="w-16 h-16" />
                             </div>
 
                             <!-- Top Badges -->
-                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                                <span class="bg-secondary-900/90 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">
-                                    SIAP KIRIM
+                            <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 pointer-events-none">
+                                <span
+                                    :class="mat.stock_badge === 'Stok Menipis' ? 'bg-amber-500/95' : 'bg-emerald-600/95'"
+                                    class="text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs"
+                                >
+                                    {{ mat.stock_badge || 'Tersedia' }}
                                 </span>
                                 <span
-                                    v-if="mat.calculator_enabled"
-                                    class="bg-tertiary-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-md flex items-center gap-1 shadow-xs"
+                                    v-if="mat.spec_badge"
+                                    class="bg-secondary-900/90 backdrop-blur-xs text-white text-[10px] font-semibold px-2 py-0.5 rounded-md shadow-xs"
                                 >
-                                    <Calculator class="w-3 h-3" />
-                                    <span>Fitur Kalkulator</span>
+                                    {{ mat.spec_badge }}
                                 </span>
                             </div>
-                        </div>
+                        </Link>
 
                         <!-- Card Body -->
-                        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                             <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-primary">
-                                    {{ mat.category?.name || 'Material Bangunan' }}
-                                </span>
-                                <h3 class="font-headline font-bold text-base text-secondary-900 mt-1 line-clamp-2 leading-snug group-hover:text-primary transition">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-primary">
+                                        {{ mat.category?.name || 'Material Bangunan' }}
+                                    </span>
+                                    <span
+                                        v-if="mat.calculator_enabled"
+                                        class="text-[10px] font-bold text-tertiary-700 bg-tertiary-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1"
+                                    >
+                                        <Calculator class="w-2.5 h-2.5" />
+                                        Kalkulator
+                                    </span>
+                                </div>
+                                <Link
+                                    :href="route('catalog.show', mat.slug)"
+                                    class="block font-headline font-bold text-sm text-secondary-900 mt-1 line-clamp-2 leading-snug group-hover:text-primary transition min-h-[40px]"
+                                >
                                     {{ mat.name }}
-                                </h3>
-                                <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
+                                </Link>
+                                <p class="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed min-h-[32px]">
                                     {{ mat.description }}
                                 </p>
                             </div>
 
                             <div class="pt-3 border-t border-slate-100 flex flex-col gap-3">
-                                <div class="flex items-baseline justify-between">
+                                <div class="flex items-baseline justify-between gap-2">
                                     <div>
-                                        <span class="text-xs text-slate-400 block">Harga Resmi:</span>
-                                        <span class="font-headline font-extrabold text-xl text-primary">
+                                        <span class="font-headline font-extrabold text-lg text-secondary-900 tabular-nums">
                                             {{ formatRupiah(mat.price) }}
                                         </span>
-                                        <span class="text-xs font-semibold text-slate-500"> / {{ mat.sale_unit }}</span>
+                                        <span class="text-[11px] font-semibold text-slate-500"> / {{ mat.sale_unit }}</span>
                                     </div>
-                                    <span class="text-[11px] text-tertiary-600 font-semibold bg-tertiary-50 px-2 py-0.5 rounded">
-                                        Stok Aman
+                                    <span v-if="mat.sub_price_badge" class="text-[10px] text-slate-600 font-semibold bg-slate-100 px-2 py-0.5 rounded shrink-0">
+                                        {{ mat.sub_price_badge }}
                                     </span>
                                 </div>
 
                                 <!-- Action Buttons -->
-                                <div class="grid grid-cols-2 gap-2 pt-1">
+                                <div class="grid grid-cols-2 gap-2">
                                     <Link
                                         v-if="mat.calculator_enabled"
                                         :href="route('calculator.index', { product: mat.slug })"
-                                        class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-primary-50 hover:bg-primary-100 text-primary border border-primary/20 rounded-xl font-headline font-bold text-xs transition"
+                                        class="flex items-center justify-center gap-1 py-2 px-2.5 bg-white hover:bg-slate-50 text-secondary-900 border border-slate-300 rounded-xl font-headline font-bold text-[11px] transition"
                                     >
-                                        <Calculator class="w-3.5 h-3.5" />
-                                        <span>Hitung Estimasi</span>
+                                        <Calculator class="w-3.5 h-3.5 text-primary" />
+                                        <span>Hitung</span>
                                     </Link>
-                                    <button
+                                    <Link
                                         v-else
-                                        @click="addProductDirect(mat)"
-                                        class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-secondary-800 rounded-xl font-headline font-bold text-xs transition"
+                                        :href="route('catalog.show', mat.slug)"
+                                        class="flex items-center justify-center gap-1 py-2 px-2.5 bg-white hover:bg-slate-50 text-secondary-800 border border-slate-200 rounded-xl font-headline font-semibold text-[11px] transition"
                                     >
-                                        <span>Detail Info</span>
-                                    </button>
+                                        <span>Detail</span>
+                                    </Link>
 
                                     <button
                                         @click="addProductDirect(mat)"
-                                        class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-secondary-900 hover:bg-secondary-800 text-white rounded-xl font-headline font-bold text-xs transition shadow-xs"
+                                        class="flex items-center justify-center gap-1 py-2 px-2.5 bg-primary hover:bg-primary-600 text-white rounded-xl font-headline font-bold text-[11px] transition shadow-2xs"
                                     >
                                         <ShoppingCart class="w-3.5 h-3.5" />
-                                        <span>+ Keranjang</span>
+                                        <span>Keranjang</span>
                                     </button>
                                 </div>
                             </div>
@@ -806,12 +792,12 @@ const addProductDirect = (product) => {
                 </div>
 
                 <!-- Bottom CTA to Full Catalog -->
-                <div class="mt-12 text-center">
+                <div class="mt-10 text-center">
                     <Link
                         :href="route('catalog.index')"
-                        class="inline-flex items-center gap-2 px-8 py-4 bg-white hover:bg-slate-50 text-secondary-900 border-2 border-slate-300 font-headline font-bold text-sm rounded-xl transition shadow-xs hover:border-primary hover:text-primary group"
+                        class="inline-flex items-center gap-2 px-7 py-3.5 bg-white hover:bg-slate-50 text-secondary-900 border border-slate-300 font-headline font-bold text-sm rounded-xl transition shadow-2xs hover:border-primary hover:text-primary group"
                     >
-                        <span>Buka Katalog Lengkap 100+ Material Bangunan</span>
+                        <span>Buka Katalog Lengkap Material Bangunan</span>
                         <ArrowRight class="w-4 h-4 group-hover:translate-x-1 transition" />
                     </Link>
                 </div>
@@ -819,118 +805,103 @@ const addProductDirect = (product) => {
         </section>
 
         <!-- 4. CARA PEMESANAN (3 LANGKAH BELANJA TANPA AKUN) -->
-        <section id="cara-pesan" class="py-20 bg-white border-b border-slate-200 scroll-mt-20">
+        <section id="cara-pesan" class="py-16 bg-white border-b border-slate-200 scroll-mt-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-16">
-                    <span class="text-primary font-bold text-xs uppercase tracking-widest font-headline">
-                        CARA PEMESANAN MUDAH & CEPAT
-                    </span>
-                    <h2 class="font-headline font-extrabold text-2xl sm:text-4xl text-secondary-900 mt-1">
-                        3 Langkah Belanja Tanpa Perlu Daftar Akun
-                    </h2>
-                    <p class="text-sm text-slate-500 mt-3 leading-relaxed">
-                        Hemat waktu tanpa formulir panjang. Cukup kalkulasi ataupun pilih produk langsung dari katalog kami.
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+                    <div>
+                        <span class="text-primary font-bold text-xs uppercase tracking-widest font-headline">
+                            ALUR PEMESANAN EFISIEN
+                        </span>
+                        <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900 mt-1">
+                            3 Langkah Belanja Tanpa Perlu Daftar Akun
+                        </h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 max-w-md">
+                        Hitung dimensi proyek atau pilih material langsung, lalu tentukan titik lokasi pengiriman di peta zona per km.
                     </p>
                 </div>
 
-                <!-- 3 Steps Cards Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-                    <!-- Step 1 -->
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 relative flex flex-col justify-between">
-                        <div>
-                            <div class="w-10 h-10 rounded-xl bg-primary text-white font-headline font-extrabold text-base flex items-center justify-center mb-4 shadow-md shadow-primary/20">
-                                1
-                            </div>
-                            <h3 class="font-headline font-bold text-lg text-secondary-900 mb-2">
-                                Input Dimensi Lapangan
-                            </h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                Masukkan panjang & lebar pekerjaan di kalkulator. Sistem otomatis mengonversi ke satuan dus atau kaleng plus toleransi cadangan waste (5-15%).
-                            </p>
-                        </div>
-                        <div class="mt-6 pt-4 border-t border-slate-200/60 flex items-center gap-2 text-primary font-bold text-xs">
-                            <Calculator class="w-4 h-4" />
-                            <span>Tersedia untuk Keramik & Cat</span>
-                        </div>
-                    </div>
-
-                    <!-- Step 2 -->
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 relative flex flex-col justify-between">
-                        <div>
-                            <div class="w-10 h-10 rounded-xl bg-secondary-900 text-white font-headline font-extrabold text-base flex items-center justify-center mb-4">
-                                2
-                            </div>
-                            <h3 class="font-headline font-bold text-lg text-secondary-900 mb-2">
-                                Review Keranjang & Checkout
-                            </h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                Periksa ringkasan pesanan, isi nama penerima, WhatsApp, serta alamat pengantaran armada. Data pesanan langsung tersimpan ke sistem database.
-                            </p>
-                        </div>
-                        <div class="mt-6 pt-4 border-t border-slate-200/60 flex items-center gap-2 text-secondary-700 font-bold text-xs">
-                            <ShieldCheck class="w-4 h-4 text-tertiary-600" />
-                            <span>Tervalidasi aman oleh server</span>
-                        </div>
-                    </div>
-
-                    <!-- Step 3 -->
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 relative flex flex-col justify-between">
-                        <div>
-                            <div class="w-10 h-10 rounded-xl bg-tertiary-600 text-white font-headline font-extrabold text-base flex items-center justify-center mb-4">
-                                3
-                            </div>
-                            <h3 class="font-headline font-bold text-lg text-secondary-900 mb-2">
-                                Kirim Chat ke WhatsApp Toko
-                            </h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                Klik tombol WhatsApp untuk mengirim teks format pesanan rapi yang sudah terisi otomatis. Tim toko langsung mengonfirmasi ongkir & pembayaran.
-                            </p>
-                        </div>
-                        <div class="mt-6 pt-4 border-t border-slate-200/60 flex items-center gap-2 text-tertiary-700 font-bold text-xs">
-                            <MessageSquare class="w-4 h-4 text-tertiary-600" />
-                            <span>Tanpa ketik ulang manual di chat</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Mockup WhatsApp Preview Box (Sesuai Desain PRD & Wireframe) -->
-                <div class="max-w-2xl mx-auto bg-secondary-950 text-slate-200 rounded-2xl p-6 sm:p-8 border border-secondary-800 shadow-2xl relative">
-                    <div class="flex items-center justify-between pb-4 border-b border-secondary-800 mb-5">
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-tertiary-500 flex items-center justify-center text-white">
-                                <MessageSquare class="w-4 h-4" />
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- 3 Steps Stacked Cleanly -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-primary text-white font-headline font-extrabold text-sm flex items-center justify-center shrink-0">
+                                01
                             </div>
                             <div>
-                                <h4 class="font-bold text-sm text-white">Format Pesan WhatsApp Toko</h4>
-                                <p class="text-[11px] text-slate-400">Otomatis dihasilkan setelah klik "Lanjutkan ke WhatsApp"</p>
+                                <h3 class="font-headline font-bold text-base text-secondary-900">
+                                    Input Dimensi atau Pilih Katalog
+                                </h3>
+                                <p class="text-xs text-slate-600 leading-relaxed mt-1">
+                                    Masukkan panjang &amp; lebar bidang di kalkulator. Sistem otomatis mengonversi ke dus atau kaleng plus cadangan waste 5–15%.
+                                </p>
                             </div>
                         </div>
-                        <span class="text-[11px] bg-secondary-800 text-slate-300 px-2.5 py-1 rounded-full font-mono">
-                            wa.me
-                        </span>
+
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-secondary-900 text-white font-headline font-extrabold text-sm flex items-center justify-center shrink-0">
+                                02
+                            </div>
+                            <div>
+                                <h3 class="font-headline font-bold text-base text-secondary-900">
+                                    Tentukan Titik Zona &amp; Checkout Tamu
+                                </h3>
+                                <p class="text-xs text-slate-600 leading-relaxed mt-1">
+                                    Pilih lokasi proyek pada peta GIS (maksimal 25 km dari gudang) untuk menghitung estimasi ongkir per kilometer, lalu simpan pesanan.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-tertiary-600 text-white font-headline font-extrabold text-sm flex items-center justify-center shrink-0">
+                                03
+                            </div>
+                            <div>
+                                <h3 class="font-headline font-bold text-base text-secondary-900">
+                                    Konfirmasi Otomatis via WhatsApp
+                                </h3>
+                                <p class="text-xs text-slate-600 leading-relaxed mt-1">
+                                    Klik tombol WhatsApp dengan format pesanan terstruktur yang terisi otomatis tanpa perlu mengetik ulang rincian material.
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Chat Bubble Preview -->
-                    <div class="bg-secondary-900/90 rounded-xl p-5 border border-secondary-800 font-mono text-xs text-slate-300 space-y-3 leading-relaxed">
-                        <p class="text-white">
-                            Halo Admin MATERIALKU, saya ingin mengonfirmasi pesanan berikut.
-                        </p>
-                        <div class="text-primary-300 font-bold">
-                            Kode: MK-20261104-A7K9<br />
-                            Nama: Budi Santoso
+                    <!-- Mockup WhatsApp Preview Box -->
+                    <div class="lg:col-span-6 bg-secondary-950 text-slate-200 rounded-2xl p-6 sm:p-7 border border-secondary-800 shadow-xl">
+                        <div class="flex items-center justify-between pb-4 border-b border-secondary-800 mb-5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-tertiary-600 flex items-center justify-center text-white">
+                                    <MessageSquare class="w-4 h-4" />
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-white">Pratinjau Format WhatsApp Toko</h4>
+                                    <p class="text-[11px] text-slate-400">Tersusun otomatis setelah checkout berhasil</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] bg-secondary-800 text-slate-300 px-2.5 py-1 rounded-full font-mono">
+                                wa.me
+                            </span>
                         </div>
-                        <div>
-                            Detail material:<br />
-                            1. Keramik Granit 60x60 — 10 dus × Rp85.000 = Rp850.000<br />
-                            2. Cat Tembok Interior 5L — 2 kaleng × Rp150.000 = Rp300.000
+
+                        <div class="bg-secondary-900/90 rounded-xl p-5 border border-secondary-800 font-mono text-xs text-slate-300 space-y-2.5 leading-relaxed">
+                            <p class="text-white">
+                                Halo Admin {{ setting?.store_name || 'TB. Mandiri Sejahtera Abadi' }}, saya ingin mengonfirmasi pesanan berikut.
+                            </p>
+                            <div class="text-primary-300 font-bold">
+                                Kode: MK-20261202-A7K9<br />
+                                Nama: Budi Santoso
+                            </div>
+                            <div>
+                                Detail material:<br />
+                                1. Keramik Granit 60x60 — 10 dus × Rp85.000 = Rp850.000<br />
+                                2. Cat Tembok Interior 5L — 2 kaleng × Rp150.000 = Rp300.000
+                            </div>
+                            <div class="pt-2 border-t border-secondary-800 text-white font-bold">
+                                Estimasi biaya material: Rp1.150.000<br />
+                                <span class="text-emerald-400 text-[11px] font-normal">Jarak pengiriman: 3.8 km (Zona 1 · Pickup Bak) · Ongkir per km: Rp28.000</span>
+                            </div>
                         </div>
-                        <div class="pt-2 border-t border-secondary-800 text-white font-bold">
-                            Estimasi biaya material: Rp1.150.000<br />
-                            <span class="text-slate-400 text-[11px] font-normal">Ongkir belum termasuk.</span>
-                        </div>
-                        <p class="text-slate-400 text-[11px] italic pt-1">
-                            Mohon konfirmasi ketersediaan, ongkir armada toko, dan cara pembayaran. Terima kasih.
-                        </p>
                     </div>
                 </div>
             </div>
@@ -977,7 +948,7 @@ const addProductDirect = (product) => {
                                 Area Layanan Toko
                             </h3>
                             <p class="text-xs text-slate-600 leading-relaxed">
-                                Melayani pengiriman ke seluruh <span class="font-semibold text-secondary-900">Kota Bandar Lampung, Kab. Lampung Selatan, dan Kab. Pesawaran</span> dalam radius s/d 25 km langsung ke lokasi proyek atau rumah.
+                                Melayani pengiriman ke seluruh <span class="font-semibold text-secondary-900">Kota Bandar Lampung, Kab. Lampung Selatan, dan Kab. Pesawaran</span> berdasarkan zona jarak per km dengan batas pemesanan maksimal 25 km langsung ke lokasi proyek atau rumah.
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-[11px] text-tertiary-700 font-bold">
@@ -996,7 +967,7 @@ const addProductDirect = (product) => {
                                 Biaya & Ketentuan Ongkir
                             </h3>
                             <p class="text-xs text-slate-600 leading-relaxed">
-                                Ongkir transparan dihitung berdasarkan jarak tempuh armada toko. <span class="font-semibold text-secondary-900">Gratis Ongkir</span> untuk pembelanjaan proyek tertentu dalam radius 5 km dari gudang pusat.
+                                Ongkir transparan dihitung per kilometer berdasarkan zona jarak tempuh armada toko. <span class="font-semibold text-secondary-900">Gratis Ongkir</span> untuk pembelanjaan proyek mulai Rp 1,5 jt pada Zona 1 (0–5 km) dari gudang pusat.
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-[11px] text-primary font-bold">
@@ -1132,82 +1103,104 @@ const addProductDirect = (product) => {
         </section>
 
         <!-- 6. TESTIMONI PELANGGAN -->
-        <section class="py-16 bg-white border-b border-slate-200">
+        <section class="py-16 bg-white">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-12">
+                <div class="text-center max-w-2xl mx-auto mb-10">
                     <span class="text-primary font-bold text-xs uppercase tracking-widest font-headline">
-                        PENGALAMAN NYATA
+                        PENGALAMAN PELANGGAN
                     </span>
                     <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900 mt-1">
-                        Dipercaya Kontraktor & Renovasi Mandiri
+                        Dipercaya Kontraktor &amp; Renovasi Mandiri
                     </h2>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
-                        <div class="flex text-amber-400">
-                            <Star v-for="i in 5" :key="i" class="w-4 h-4 fill-current" />
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex text-amber-400">
+                                <Star v-for="i in 5" :key="i" class="w-4 h-4 fill-current" />
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                "Kalkulator waste 10%-nya akurat. Pasang keramik ruang tamu 60 m² pas tanpa sisa berlebih ataupun kurang saat dikerjakan tukang."
+                            </p>
                         </div>
-                        <p class="text-xs text-slate-600 leading-relaxed italic">
-                            "Kalkulator waste 10% nya sangat akurat. Pasang keramik ruang tamu 60m2 pas tidak ada sisa berlebih ataupun kurang waktu dipasang tukang di lapangan."
-                        </p>
-                        <div class="pt-2 border-t border-slate-200/80">
-                            <h4 class="font-bold text-xs text-secondary-900">Bambang S.</h4>
-                            <p class="text-[11px] text-slate-500">Mandor Renovasi Rumah Tinggal</p>
-                        </div>
-                    </div>
-
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
-                        <div class="flex text-amber-400">
-                            <Star v-for="i in 5" :key="i" class="w-4 h-4 fill-current" />
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed italic">
-                            "Paling malas belanja di toko material kalau disuruh registrasi akun email macam-macam. Di Materialku tinggal klik keranjang, langsung kirim ke WhatsApp toko, langsung direspon admin!"
-                        </p>
-                        <div class="pt-2 border-t border-slate-200/80">
-                            <h4 class="font-bold text-xs text-secondary-900">Rizki Anugrah</h4>
-                            <p class="text-[11px] text-slate-500">Pemilik Rumah (Renovasi Mandiri)</p>
+                        <div class="pt-3 border-t border-slate-200/80 flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-secondary-900 text-white font-bold text-xs flex items-center justify-center shrink-0">BS</div>
+                            <div>
+                                <h4 class="font-bold text-xs text-secondary-900">Bambang S.</h4>
+                                <p class="text-[11px] text-slate-500">Mandor Renovasi Rumah Tinggal</p>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
-                        <div class="flex text-amber-400">
-                            <Star v-for="i in 5" :key="i" class="w-4 h-4 fill-current" />
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex text-amber-400">
+                                <Star v-for="i in 5" :key="i" class="w-4 h-4 fill-current" />
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                "Belanja material jadi cepat karena tidak perlu daftar akun. Ongkir per kilometer langsung terlihat di peta saat checkout."
+                            </p>
                         </div>
-                        <p class="text-xs text-slate-600 leading-relaxed italic">
-                            "Pengiriman semen dan cat kami minta pagi jam 9 sudah sampai ke lokasi proyek. Sopir toko ramah dan bantu turunkan semen sampai ke dalam teras rumah."
-                        </p>
-                        <div class="pt-2 border-t border-slate-200/80">
-                            <h4 class="font-bold text-xs text-secondary-900">Hendra Wijaya</h4>
-                            <p class="text-[11px] text-slate-500">Kontraktor Sipil CV. Bangun Jaya</p>
+                        <div class="pt-3 border-t border-slate-200/80 flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-primary text-white font-bold text-xs flex items-center justify-center shrink-0">RA</div>
+                            <div>
+                                <h4 class="font-bold text-xs text-secondary-900">Rizki Anugrah</h4>
+                                <p class="text-[11px] text-slate-500">Pemilik Rumah (Renovasi Mandiri)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex text-amber-400">
+                                <Star v-for="i in 5" :key="i" class="w-4 h-4 fill-current" />
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                "Pengiriman semen dan besi kami jadwalkan pagi pukul 09.00 WIB selalu tiba tepat waktu dengan nota fisik lengkap."
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-200/80 flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-tertiary-600 text-white font-bold text-xs flex items-center justify-center shrink-0">HW</div>
+                            <div>
+                                <h4 class="font-bold text-xs text-secondary-900">Hendra Wijaya</h4>
+                                <p class="text-[11px] text-slate-500">Kontraktor Sipil CV. Bangun Jaya</p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 8. ORANGE CTA BANNER (#D9531E) -->
-        <section class="bg-primary text-white py-14">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-                <h2 class="font-headline font-extrabold text-2xl sm:text-3xl lg:text-4xl text-white tracking-tight">
-                    Punya Denah atau Sketsa Renovasi Sendiri?
-                </h2>
-                <p class="text-sm sm:text-base text-primary-100 max-w-2xl mx-auto leading-relaxed">
-                    Kirimkan file denah arsitek atau gambar sketsa Anda via WhatsApp. Tim spesialis TB. Mandiri Sejahtera Abadi siap menghitung volume kebutuhan material lengkap dengan estimasi biaya secara gratis!
-                </p>
-                <div class="pt-2">
-                    <a
-                        :href="`https://wa.me/${setting?.store_whatsapp || '6281234567890'}?text=${encodeURIComponent('Halo Admin MATERIALKU, saya punya sketsa denah renovasi dan ingin dibantu hitung estimasi material...')}`"
-                        target="_blank"
-                        class="inline-flex items-center gap-2.5 px-8 py-3.5 bg-white text-primary hover:bg-primary-50 font-headline font-bold text-sm rounded-xl shadow-xl transition transform hover:-translate-y-0.5"
-                    >
-                        <MessageSquare class="w-4 h-4 text-tertiary-600" />
-                        <span>Kirim Gambar Denah via WhatsApp Toko</span>
-                    </a>
+        <!-- 7. EXECUTIVE CTA BANNER -->
+        <section class="pb-4 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-secondary-900 rounded-3xl p-8 sm:p-12 text-white border border-secondary-800 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                    <div class="space-y-3 max-w-2xl">
+                        <span class="text-primary-300 font-bold text-xs uppercase tracking-widest">
+                            KONSULTASI PROYEK GRATIS
+                        </span>
+                        <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-white tracking-tight">
+                            Punya Denah atau Rencana Renovasi Sendiri?
+                        </h2>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Kirimkan sketsa atau ukuran ruangan Anda via WhatsApp. Tim {{ setting?.store_name || 'TB. Mandiri Sejahtera Abadi' }} siap membantu menyusun rincian material dan jadwal pengiriman armada.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+                        <a
+                            :href="`https://wa.me/${setting?.store_whatsapp || '6281234567890'}?text=${encodeURIComponent('Halo Admin MATERIALKU, saya punya sketsa denah renovasi dan ingin dibantu hitung estimasi material...')}`"
+                            target="_blank"
+                            class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-primary hover:bg-primary-600 text-white font-headline font-bold text-sm rounded-xl shadow-lg shadow-primary/25 transition"
+                        >
+                            <MessageSquare class="w-4 h-4" />
+                            <span>Konsultasi via WhatsApp</span>
+                        </a>
+                        <p class="text-[11px] text-slate-400 text-center">
+                            Jam operasional: Senin–Sabtu 07.30–17.00 WIB
+                        </p>
+                    </div>
                 </div>
-                <p class="text-[11px] text-primary-200">
-                    *Respon cepat di jam operasional toko: 07.30 - 17.00 WIB
-                </p>
             </div>
         </section>
     </PublicLayout>

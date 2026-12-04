@@ -291,7 +291,7 @@ const handleClearCart = () => {
                                 </div>
                                 <div class="flex items-center justify-between text-slate-500">
                                     <span>Ongkos Kirim Armada:</span>
-                                    <span class="text-tertiary-700 font-semibold">Dihitung di Checkout (Lampung)</span>
+                                    <span class="text-tertiary-700 font-semibold">Dihitung per km di Checkout (Maks. 25 km)</span>
                                 </div>
                             </div>
 

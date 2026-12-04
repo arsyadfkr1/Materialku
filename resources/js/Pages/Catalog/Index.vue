@@ -215,7 +215,7 @@ const addProductDirect = (product) => {
                             </div>
                             <div>
                                 <h4 class="font-bold text-secondary-900">Buka Hari Ini: 07.30 - 17.00</h4>
-                                <p class="text-[11px] text-slate-400">Pengiriman Sameday Radius 25km</p>
+                                <p class="text-[11px] text-slate-400">Pengiriman Sameday Zona Per Km (Maks. 25 km)</p>
                             </div>
                         </div>
                     </div>
