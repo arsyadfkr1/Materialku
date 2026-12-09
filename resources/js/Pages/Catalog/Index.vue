@@ -553,7 +553,7 @@ const addProductDirect = (product) => {
                             v-if="mat.image_path"
                             :src="mat.image_path"
                             :alt="mat.name"
-                            class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            class="w-full h-full object-contain p-2 transition duration-500"
                         />
                         <div v-else class="text-slate-300">
                             <Layers v-if="mat.calculation_type === 'ceramic'" class="w-16 h-16 text-slate-300" />
