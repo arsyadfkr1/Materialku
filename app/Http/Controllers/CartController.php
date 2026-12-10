@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Material;
 use App\Models\Setting;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,6 +25,7 @@ class CartController extends Controller
 
         return Inertia::render('Cart/Index', [
             'setting' => $setting,
+            'materials' => Material::query()->select('id', 'image_path')->get(),
         ]);
     }
 }

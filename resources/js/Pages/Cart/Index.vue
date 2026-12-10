@@ -21,9 +21,18 @@ import {
 
 const props = defineProps({
     setting: Object,
+    materials: Array,
 });
 
 const cart = useCartStore();
+const materialsById = computed(() => new Map(
+    (props.materials || []).map((material) => [String(material.id), material])
+));
+
+const getImagePath = (item) => {
+    const material = materialsById.value.get(String(item.id));
+    return material ? material.image_path : item.image_path;
+};
 
 const formatRupiah = (val) => {
     return new Intl.NumberFormat('id-ID', {
@@ -175,8 +184,8 @@ const handleClearCart = () => {
                                 <div class="flex items-start gap-4">
                                     <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200/80 flex items-center justify-center">
                                         <img
-                                            v-if="item.image_path"
-                                            :src="item.image_path"
+                                            v-if="getImagePath(item)"
+                                            :src="getImagePath(item)"
                                             :alt="item.name"
                                             class="w-full h-full object-cover"
                                         />
