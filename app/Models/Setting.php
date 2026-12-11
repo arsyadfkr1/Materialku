@@ -13,6 +13,9 @@ class Setting extends Model
         'store_name',
         'store_whatsapp',
         'store_address',
+        'weekday_hours',
+        'sunday_hours',
+        'holiday_note',
         'message_template',
     ];
 }

@@ -44,6 +44,24 @@ const showingNavigationDropdown = ref(false);
                                 >
                                     Manajemen Pesanan
                                 </NavLink>
+                                <NavLink
+                                    :href="route('admin.materials.index')"
+                                    :active="route().current('admin.materials.*')"
+                                >
+                                    Produk Material
+                                </NavLink>
+                                <NavLink
+                                    :href="route('admin.categories.index')"
+                                    :active="route().current('admin.categories.*')"
+                                >
+                                    Kategori
+                                </NavLink>
+                                <NavLink
+                                    :href="route('admin.settings.edit')"
+                                    :active="route().current('admin.settings.*')"
+                                >
+                                    Pengaturan Toko
+                                </NavLink>
                                 <a
                                     :href="route('home')"
                                     target="_blank"
@@ -158,6 +176,24 @@ const showingNavigationDropdown = ref(false);
                             :active="route().current('dashboard')"
                         >
                             Manajemen Pesanan
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('admin.materials.index')"
+                            :active="route().current('admin.materials.*')"
+                        >
+                            Produk Material
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('admin.categories.index')"
+                            :active="route().current('admin.categories.*')"
+                        >
+                            Kategori
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('admin.settings.edit')"
+                            :active="route().current('admin.settings.*')"
+                        >
+                            Pengaturan Toko
                         </ResponsiveNavLink>
                         <a
                             :href="route('home')"

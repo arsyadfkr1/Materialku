@@ -23,7 +23,8 @@ import {
     ExternalLink,
     BrickWall,
     DoorClosed,
-    Building2
+    Building2,
+    Wrench
 } from 'lucide-vue-next';
 
 const props = defineProps({
@@ -32,8 +33,20 @@ const props = defineProps({
     featuredMaterials: Array,
     totalActiveMaterials: Number,
     shippingConfig: Object,
+    testimonials: Array,
+    testimonialsCount: Number,
+    averageRating: Number,
     heroMaterials: Object,
 });
+
+const getInitials = (name) => {
+    if (!name) return 'MK';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+};
+
+const avatarColors = ['bg-secondary-900', 'bg-primary', 'bg-tertiary-600'];
 
 const categoryVisualMeta = {
     keramik: {
@@ -55,6 +68,21 @@ const categoryVisualMeta = {
         icon: ShieldCheck,
         subtitle: 'Besi Beton SNI, Ulir & Baja Ringan',
         accent: 'bg-emerald-50 text-tertiary-700',
+    },
+    'bata-agregat': {
+        icon: BrickWall,
+        subtitle: 'Bata Ringan Hebel, Bata Merah & Pasir Cor',
+        accent: 'bg-orange-50 text-orange-700',
+    },
+    'atap-plafon': {
+        icon: Layers,
+        subtitle: 'Atap Spandek, Genteng Metal & Papan Gypsum',
+        accent: 'bg-sky-50 text-sky-700',
+    },
+    'alat-pertukangan': {
+        icon: Wrench,
+        subtitle: 'Gerobak Pasir, Roll Cat, Meteran & Cetok Semen',
+        accent: 'bg-indigo-50 text-indigo-700',
     },
 };
 
@@ -194,68 +222,7 @@ const addProductDirect = (product) => {
     <PublicLayout :setting="setting">
         <Head title="MATERIALKU - Web Pemesanan Produk Material Bangunan" />
 
-        <!-- 1. INFORMASI TOKO RESMI (DI BAGIAN ATAS BERANDA) -->
-        <section id="informasi-toko" class="bg-secondary-950 text-white border-b border-secondary-800">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-                        <div class="flex items-center gap-3 shrink-0">
-                            <div class="w-11 h-11 rounded-xl bg-primary/15 border border-primary/30 text-primary-300 flex items-center justify-center shrink-0">
-                                <Building2 class="w-5 h-5" />
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-[10px] font-bold uppercase tracking-widest text-primary-300">
-                                        Toko Fisik &amp; Gudang Resmi
-                                    </span>
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                                        Stok Siap Kirim
-                                    </span>
-                                </div>
-                                <h2 class="font-headline font-extrabold text-base sm:text-lg text-white leading-tight">
-                                    {{ setting?.store_name || 'TB. Mandiri Sejahtera Abadi' }}
-                                </h2>
-                            </div>
-                        </div>
-
-                        <div class="hidden sm:block w-px h-10 bg-secondary-800"></div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-slate-300">
-                            <div class="flex items-start gap-2">
-                                <MapPin class="w-3.5 h-3.5 text-primary-400 shrink-0 mt-0.5" />
-                                <span class="leading-snug">{{ setting?.store_address || 'Jl. Soekarno-Hatta No. 88, By Pass, Kota Bandar Lampung' }}</span>
-                            </div>
-                            <div class="flex items-start gap-2">
-                                <Clock class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                                <span class="leading-snug">Senin–Sabtu 07.30–17.00 · Minggu 08.00–14.00 WIB</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                        <a
-                            :href="`https://wa.me/${setting?.store_whatsapp || '6281234567890'}?text=${encodeURIComponent('Halo Admin ' + (setting?.store_name || 'TB. Mandiri Sejahtera Abadi') + ', saya ingin menanyakan stok material dan pengiriman.')}`"
-                            target="_blank"
-                            class="inline-flex items-center gap-2 px-4 py-2 bg-tertiary-600 hover:bg-tertiary-500 text-white rounded-xl text-xs font-bold transition shadow-xs"
-                        >
-                            <MessageSquare class="w-3.5 h-3.5" />
-                            <span>WhatsApp Toko (+{{ setting?.store_whatsapp || '6281234567890' }})</span>
-                        </a>
-
-                        <Link
-                            :href="route('contact.index')"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 bg-secondary-900 hover:bg-secondary-800 text-slate-200 border border-secondary-700 rounded-xl text-xs font-bold transition"
-                        >
-                            <span>Peta Zona Per Km &amp; Kontak</span>
-                            <ArrowRight class="w-3.5 h-3.5 text-primary-400" />
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. HERO SECTION -->
+        <!-- 1. HERO SECTION -->
         <section class="relative bg-gradient-to-b from-white via-slate-50/70 to-[#F8FAFC] pt-10 pb-16 lg:pt-14 lg:pb-20 border-b border-slate-200 overflow-hidden">
             <div class="absolute inset-0 bg-[linear-gradient(to_right,#e2e8f028_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f028_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none"></div>
             <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -562,6 +529,94 @@ const addProductDirect = (product) => {
             </div>
         </section>
 
+        <!-- 2. TOKO FISIK MITRA & GUDANG MATERIAL (HUBUNGI TOKO) -->
+        <section id="kontak-toko" class="py-12 bg-[#F8FAFC] border-b border-slate-200 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7 space-y-5">
+                            <span class="bg-primary-50 text-primary-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                                LOKASI GUDANG &amp; TOKO FISIK
+                            </span>
+                            <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900">
+                                {{ setting?.store_name || 'TB. Mandiri Sejahtera Abadi' }}
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Gedung pusat keagenan semen, keramik grosir, cat dinding, serta besi konstruksi bersertifikasi SNI. Memiliki armada truk mandiri siap kirim ke seluruh wilayah Lampung.
+                            </p>
+
+                            <div class="space-y-3 pt-2 text-xs text-slate-600">
+                                <div class="flex items-start gap-3">
+                                    <MapPin class="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                                    <div>
+                                        <p class="font-bold text-secondary-900">Alamat Toko &amp; Gudang:</p>
+                                        <p>{{ setting?.store_address || 'Jl. Soekarno-Hatta No. 88, By Pass, Kota Bandar Lampung' }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <Clock class="w-4 h-4 text-tertiary-600 shrink-0 mt-0.5" />
+                                    <div>
+                                        <p class="font-bold text-secondary-900">Jam Operasional Layanan Toko:</p>
+                                        <p>
+                                            Senin - Sabtu: {{ setting?.weekday_hours || '07.30 – 17.00 WIB' }} • Minggu: {{ setting?.sunday_hours || '08.00 – 14.00 WIB' }}
+                                        </p>
+                                        <p v-if="setting?.holiday_note" class="mt-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg inline-block">
+                                            ℹ️ {{ setting.holiday_note }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 flex flex-wrap gap-3">
+                                <a
+                                    :href="`https://wa.me/${setting?.store_whatsapp || '6281234567890'}?text=${encodeURIComponent('Halo ' + (setting?.store_name || 'Toko Mandiri Sejahtera') + ', saya ingin tanya ketersediaan stok...')}`"
+                                    target="_blank"
+                                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-tertiary-600 hover:bg-tertiary-500 text-white rounded-xl text-xs font-bold transition shadow-sm"
+                                >
+                                    <MessageSquare class="w-4 h-4" />
+                                    <span>Chat Langsung Admin Toko</span>
+                                </a>
+
+                                <Link
+                                    :href="route('contact.index')"
+                                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-50 text-secondary-900 border border-slate-300 rounded-xl text-xs font-bold transition shadow-xs group"
+                                >
+                                    <span>Buka Peta &amp; Info Lengkap</span>
+                                    <ArrowRight class="w-4 h-4 text-primary group-hover:translate-x-0.5 transition" />
+                                </Link>
+                            </div>
+                        </div>
+
+                        <!-- Warehouse Photo Card -->
+                        <div class="lg:col-span-5 relative rounded-2xl overflow-hidden shadow-lg border border-slate-200 group h-full min-h-[280px] bg-slate-900">
+                            <img
+                                src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=900&auto=format&fit=crop"
+                                alt="Gedung Pusat Toko TB. Mandiri Sejahtera Abadi"
+                                class="w-full h-full object-cover min-h-[280px] group-hover:scale-105 transition duration-500 opacity-90"
+                            />
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+
+                            <div class="absolute top-4 left-4">
+                                <span class="bg-primary/95 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
+                                    GUDANG PUSAT 500+ TON
+                                </span>
+                            </div>
+
+                            <div class="absolute bottom-4 left-4 right-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                                <span class="bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700/80 font-bold text-xs text-white shadow-md">
+                                    🏢 Gedung Pusat Toko {{ setting?.store_name || 'TB. Mandiri Sejahtera' }}
+                                </span>
+                                <span class="bg-tertiary-600/95 text-white px-2.5 py-1 rounded-lg font-bold text-[11px] shadow-sm flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                                    Stok Siap Kirim
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- 3. KATEGORI MATERIAL TERBANYAK (DATA VALID DATABASE) -->
         <section class="py-16 bg-white border-b border-slate-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -588,13 +643,14 @@ const addProductDirect = (product) => {
 
                 <div
                     v-if="categories && categories.length > 0"
-                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+                    class="flex flex-wrap justify-center gap-5"
                 >
                     <Link
                         v-for="(cat, idx) in categories"
                         :key="cat.id"
                         :href="route('catalog.index', { category: cat.slug })"
-                        class="p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/50 hover:shadow-lg transition group flex flex-col justify-between gap-4"
+                        :class="categories.length === 6 ? 'lg:w-[calc(33.333%-0.834rem)]' : (categories.length === 5 ? 'lg:w-[calc(20%-1rem)]' : 'lg:w-[calc(25%-0.9375rem)]')"
+                        class="w-full sm:w-[calc(50%-0.625rem)] p-5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-primary/50 hover:shadow-lg transition group flex flex-col justify-between gap-4"
                     >
                         <div class="flex items-start justify-between gap-3">
                             <div
@@ -646,24 +702,33 @@ const addProductDirect = (product) => {
         <!-- 3. MATERIAL TERLARIS SIAP KIRIM ARMADA TOKO -->
         <section class="py-16 bg-[#F8FAFC]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Section Header + Filter Tabs -->
-                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-                    <div>
-                        <div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">
-                            <span class="w-2 h-2 rounded-full bg-primary"></span>
-                            Stok Fisik Tersedia di Gudang
+                <!-- Section Header + Filter Tabs (Bertumpuk Rapi) -->
+                <div class="space-y-5 mb-8">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">
+                                <span class="w-2 h-2 rounded-full bg-primary"></span>
+                                Stok Fisik Tersedia di Gudang
+                            </div>
+                            <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900">
+                                Material Terlaris Siap Kirim Armada Toko
+                            </h2>
                         </div>
-                        <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900">
-                            Material Terlaris Siap Kirim Armada Toko
-                        </h2>
+                        <Link
+                            :href="route('catalog.index')"
+                            class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline shrink-0"
+                        >
+                            <span>Lihat Semua Produk</span>
+                            <ArrowRight class="w-4 h-4" />
+                        </Link>
                     </div>
 
                     <!-- Category Filter Buttons (Dinamis dari DB) -->
                     <div class="flex flex-wrap items-center gap-2">
                         <button
                             @click="selectedCategoryFilter = 'all'"
-                            :class="selectedCategoryFilter === 'all' ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
-                            class="px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-xs"
+                            :class="selectedCategoryFilter === 'all' ? 'bg-primary text-white border-primary' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'"
+                            class="px-4 py-2 rounded-xl border text-xs font-bold transition shadow-xs cursor-pointer"
                         >
                             Semua ({{ totalActiveMaterials || featuredMaterials?.length || 0 }})
                         </button>
@@ -671,8 +736,8 @@ const addProductDirect = (product) => {
                             v-for="cat in categories"
                             :key="cat.id"
                             @click="selectedCategoryFilter = cat.slug"
-                            :class="selectedCategoryFilter === cat.slug ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
-                            class="px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-xs"
+                            :class="selectedCategoryFilter === cat.slug ? 'bg-primary text-white border-primary' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'"
+                            class="px-4 py-2 rounded-xl border text-xs font-bold transition shadow-xs cursor-pointer"
                         >
                             {{ cat.name }} ({{ cat.materials_count }})
                         </button>
@@ -1102,69 +1167,55 @@ const addProductDirect = (product) => {
             </div>
         </section>
 
-        <!-- 6. TESTIMONI PELANGGAN -->
-        <section class="py-16 bg-white">
+        <!-- 6. TESTIMONI PELANGGAN (DINAMIS DARI DATABASE) -->
+        <section v-if="testimonials && testimonials.length > 0" class="py-16 bg-white">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-10">
+                <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
                     <span class="text-primary font-bold text-xs uppercase tracking-widest font-headline">
                         PENGALAMAN PELANGGAN
                     </span>
-                    <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900 mt-1">
+                    <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-secondary-900">
                         Dipercaya Kontraktor &amp; Renovasi Mandiri
                     </h2>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-slate-800">
+                        <Star class="w-4 h-4 fill-amber-400 text-amber-400" />
+                        <span>{{ averageRating || 5 }} / 5.0</span>
+                        <span class="text-slate-400">•</span>
+                        <span class="text-slate-600 font-semibold">Dari {{ testimonialsCount || testimonials.length }} ulasan pelanggan</span>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-4">
+                    <div
+                        v-for="(t, idx) in testimonials"
+                        :key="t.id"
+                        class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-4"
+                    >
                         <div class="space-y-3">
                             <div class="flex text-amber-400">
-                                <Star v-for="i in 5" :key="i" class="w-4 h-4 fill-current" />
+                                <Star
+                                    v-for="i in 5"
+                                    :key="i"
+                                    :class="i <= t.rating ? 'fill-current text-amber-400' : 'text-slate-300'"
+                                    class="w-4 h-4"
+                                />
                             </div>
                             <p class="text-xs text-slate-600 leading-relaxed">
-                                "Kalkulator waste 10%-nya akurat. Pasang keramik ruang tamu 60 m² pas tanpa sisa berlebih ataupun kurang saat dikerjakan tukang."
+                                "{{ t.comment }}"
                             </p>
                         </div>
                         <div class="pt-3 border-t border-slate-200/80 flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-full bg-secondary-900 text-white font-bold text-xs flex items-center justify-center shrink-0">BS</div>
+                            <div
+                                :class="avatarColors[idx % avatarColors.length]"
+                                class="w-9 h-9 rounded-full text-white font-bold text-xs flex items-center justify-center shrink-0"
+                            >
+                                {{ getInitials(t.customer_name) }}
+                            </div>
                             <div>
-                                <h4 class="font-bold text-xs text-secondary-900">Bambang S.</h4>
-                                <p class="text-[11px] text-slate-500">Mandor Renovasi Rumah Tinggal</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-4">
-                        <div class="space-y-3">
-                            <div class="flex text-amber-400">
-                                <Star v-for="i in 5" :key="i" class="w-4 h-4 fill-current" />
-                            </div>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                "Belanja material jadi cepat karena tidak perlu daftar akun. Ongkir per kilometer langsung terlihat di peta saat checkout."
-                            </p>
-                        </div>
-                        <div class="pt-3 border-t border-slate-200/80 flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-full bg-primary text-white font-bold text-xs flex items-center justify-center shrink-0">RA</div>
-                            <div>
-                                <h4 class="font-bold text-xs text-secondary-900">Rizki Anugrah</h4>
-                                <p class="text-[11px] text-slate-500">Pemilik Rumah (Renovasi Mandiri)</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-4">
-                        <div class="space-y-3">
-                            <div class="flex text-amber-400">
-                                <Star v-for="i in 5" :key="i" class="w-4 h-4 fill-current" />
-                            </div>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                "Pengiriman semen dan besi kami jadwalkan pagi pukul 09.00 WIB selalu tiba tepat waktu dengan nota fisik lengkap."
-                            </p>
-                        </div>
-                        <div class="pt-3 border-t border-slate-200/80 flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-full bg-tertiary-600 text-white font-bold text-xs flex items-center justify-center shrink-0">HW</div>
-                            <div>
-                                <h4 class="font-bold text-xs text-secondary-900">Hendra Wijaya</h4>
-                                <p class="text-[11px] text-slate-500">Kontraktor Sipil CV. Bangun Jaya</p>
+                                <h4 class="font-bold text-xs text-secondary-900">{{ t.customer_name }}</h4>
+                                <p class="text-[11px] text-slate-500">
+                                    {{ t.customer_role || 'Pelanggan Terverifikasi' }}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -1197,7 +1248,7 @@ const addProductDirect = (product) => {
                             <span>Konsultasi via WhatsApp</span>
                         </a>
                         <p class="text-[11px] text-slate-400 text-center">
-                            Jam operasional: Senin–Sabtu 07.30–17.00 WIB
+                            Jam operasional: Senin–Sabtu {{ setting?.weekday_hours || '07.30 – 17.00 WIB' }}
                         </p>
                     </div>
                 </div>

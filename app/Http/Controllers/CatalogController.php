@@ -39,7 +39,7 @@ class CatalogController extends Controller
 
         // Available only toggle
         if ($request->boolean('available_only')) {
-            $query->where('stock_badge', 'Tersedia');
+            $query->where('availability_status', 'available');
         }
 
         // Calculator only

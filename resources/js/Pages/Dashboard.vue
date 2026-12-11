@@ -28,14 +28,37 @@ import {
     ShoppingBag,
     BadgePercent,
     Building2,
-    Check
+    Check,
+    Download,
+    BarChart3
 } from 'lucide-vue-next';
 
 const props = defineProps({
     orders: Object,
     filters: Object,
     stats: Object,
+    categoryChart: Array,
     setting: Object,
+});
+
+const statusChartRows = computed(() => {
+    const total = Math.max(1, Number(props.stats?.total || 0));
+    return [
+        { label: 'Menunggu Konfirmasi', count: Number(props.stats?.menunggu_konfirmasi || 0), barClass: 'bg-amber-500' },
+        { label: 'Diproses', count: Number(props.stats?.diproses || 0), barClass: 'bg-blue-500' },
+        { label: 'Dikirim', count: Number(props.stats?.dikirim || 0), barClass: 'bg-purple-500' },
+        { label: 'Selesai', count: Number(props.stats?.selesai || 0), barClass: 'bg-emerald-500' },
+        { label: 'Dibatalkan', count: Number(props.stats?.dibatalkan || 0), barClass: 'bg-red-500' },
+    ].map((row) => ({
+        ...row,
+        percent: props.stats?.total > 0 ? Math.round((row.count / total) * 100) : 0,
+    }));
+});
+
+const maxCategoryQty = computed(() => {
+    const rows = props.categoryChart || [];
+    if (rows.length === 0) return 1;
+    return Math.max(1, ...rows.map((r) => Number(r.total_qty || 0)));
 });
 
 const page = usePage();
@@ -191,6 +214,35 @@ const submitStatus = () => {
     });
 };
 
+const getPaymentBadge = (status) => {
+    switch (status) {
+        case 'verified':
+            return { label: 'Pembayaran Sah', class: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+        case 'pending_verification':
+            return { label: 'Menunggu Cek Bukti', class: 'bg-amber-100 text-amber-800 border-amber-200' };
+        case 'rejected':
+            return { label: 'Bukti Ditolak', class: 'bg-red-100 text-red-800 border-red-200' };
+        default:
+            return { label: 'Belum Bayar / Upload', class: 'bg-slate-100 text-slate-600 border-slate-200' };
+    }
+};
+
+const submitPaymentStatus = (status) => {
+    if (!selectedOrder.value) return;
+    router.patch(
+        route('admin.orders.update-payment-status', selectedOrder.value.id),
+        { payment_status: status },
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                if (selectedOrder.value) {
+                    selectedOrder.value.payment_status = status;
+                }
+            },
+        }
+    );
+};
+
 // WhatsApp direct chat generator
 const getWhatsAppLink = (order) => {
     if (!order || !order.whatsapp) return '#';
@@ -234,7 +286,14 @@ const statusOptions = [
                     </h1>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <a
+                        :href="route('admin.orders.export-csv', { status: activeStatus !== 'all' ? activeStatus : undefined, search: search || undefined })"
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-xs"
+                    >
+                        <Download class="w-3.5 h-3.5" />
+                        <span>Export CSV</span>
+                    </a>
                     <a
                         :href="route('home')"
                         target="_blank"
@@ -353,6 +412,65 @@ const statusOptions = [
                         </div>
                         <p class="text-lg font-black text-white truncate">{{ formatRupiah(stats?.total_revenue || 0) }}</p>
                         <p class="text-[10px] text-slate-400 mt-1">Transaksi lunas</p>
+                    </div>
+                </div>
+
+                <!-- 1B. GRAFIK RINGKASAN ANALITIK -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Grafik Distribusi Status Pesanan -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-headline font-bold text-sm text-slate-900 flex items-center gap-2">
+                                <BarChart3 class="w-4 h-4 text-primary" />
+                                <span>Distribusi Status Pesanan</span>
+                            </h2>
+                            <span class="text-[11px] font-semibold text-slate-400">Total: {{ stats?.total || 0 }} pesanan</span>
+                        </div>
+                        <div class="space-y-3">
+                            <div v-for="row in statusChartRows" :key="row.label" class="space-y-1">
+                                <div class="flex justify-between text-xs">
+                                    <span class="font-semibold text-slate-700">{{ row.label }}</span>
+                                    <span class="font-bold text-slate-900 tabular-nums">{{ row.count }} ({{ row.percent }}%)</span>
+                                </div>
+                                <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                                    <div
+                                        :class="row.barClass"
+                                        class="h-full rounded-full transition-all duration-500"
+                                        :style="{ width: `${row.percent}%` }"
+                                    ></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grafik Kategori Material Terlaris -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-headline font-bold text-sm text-slate-900 flex items-center gap-2">
+                                <Package class="w-4 h-4 text-primary" />
+                                <span>Kategori Material Terlaris</span>
+                            </h2>
+                            <span class="text-[11px] font-semibold text-slate-400">Non-Batal</span>
+                        </div>
+                        <div v-if="categoryChart && categoryChart.length > 0" class="space-y-3">
+                            <div v-for="cat in categoryChart" :key="cat.name" class="space-y-1">
+                                <div class="flex justify-between text-xs gap-2">
+                                    <span class="font-semibold text-slate-700 truncate">{{ cat.name }}</span>
+                                    <span class="font-bold text-slate-900 tabular-nums shrink-0">
+                                        {{ cat.total_qty }} unit • {{ formatRupiah(cat.total_revenue) }}
+                                    </span>
+                                </div>
+                                <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                                    <div
+                                        class="bg-primary h-full rounded-full transition-all duration-500"
+                                        :style="{ width: `${Math.round((Number(cat.total_qty || 0) / maxCategoryQty) * 100)}%` }"
+                                    ></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p v-else class="text-xs text-slate-400 py-8 text-center">
+                            Belum ada data penjualan kategori.
+                        </p>
                     </div>
                 </div>
 
@@ -747,6 +865,67 @@ const statusOptions = [
                         </div>
                         <p class="text-[11px] text-slate-400 italic mt-2">
                             *Biaya ongkos kirim armada toko disepakati bersama pelanggan secara terpisah melalui WhatsApp.
+                        </p>
+                    </div>
+
+                    <!-- Bukti Transfer / Pembayaran DP -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                                <CheckCircle2 class="w-4 h-4 text-primary" />
+                                <span>Verifikasi Bukti Transfer / DP</span>
+                            </h4>
+                            <span
+                                :class="getPaymentBadge(selectedOrder.payment_status).class"
+                                class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold"
+                            >
+                                {{ getPaymentBadge(selectedOrder.payment_status).label }}
+                            </span>
+                        </div>
+
+                        <div v-if="selectedOrder.payment_proof_path" class="flex flex-col sm:flex-row gap-4 items-start sm:items-center pt-1">
+                            <a
+                                :href="selectedOrder.payment_proof_path"
+                                target="_blank"
+                                class="w-24 h-24 rounded-xl overflow-hidden border border-slate-300 bg-white shrink-0 block hover:opacity-90 transition"
+                            >
+                                <img :src="selectedOrder.payment_proof_path" alt="Bukti Transfer" class="w-full h-full object-cover" />
+                            </a>
+                            <div class="space-y-2 flex-1 text-xs">
+                                <p v-if="selectedOrder.payment_proof_uploaded_at" class="text-slate-500">
+                                    Diunggah: <strong class="text-slate-700">{{ formatDate(selectedOrder.payment_proof_uploaded_at) }}</strong>
+                                </p>
+                                <p v-if="selectedOrder.payment_proof_note" class="text-slate-700 italic bg-white px-3 py-2 rounded-lg border border-slate-200">
+                                    "{{ selectedOrder.payment_proof_note }}"
+                                </p>
+                                <div class="flex flex-wrap items-center gap-2 pt-1">
+                                    <a
+                                        :href="selectedOrder.payment_proof_path"
+                                        target="_blank"
+                                        class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 inline-flex items-center gap-1"
+                                    >
+                                        <span>Buka Foto</span>
+                                        <ExternalLink class="w-3 h-3" />
+                                    </a>
+                                    <button
+                                        type="button"
+                                        @click="submitPaymentStatus('verified')"
+                                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition cursor-pointer"
+                                    >
+                                        Verifikasi (Sah)
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="submitPaymentStatus('rejected')"
+                                        class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold transition cursor-pointer"
+                                    >
+                                        Tolak Bukti
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <p v-else class="text-xs text-slate-500">
+                            Pembeli belum mengunggah bukti pembayaran melalui halaman Lacak Pesanan.
                         </p>
                     </div>
 

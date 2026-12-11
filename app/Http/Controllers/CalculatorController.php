@@ -31,6 +31,13 @@ class CalculatorController extends Controller
             ->where('is_active', true)
             ->get();
 
+        $masonryMaterials = Material::whereHas('category', function ($query) {
+            $query->where('slug', 'semen-mortar');
+        })
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get();
+
         $selectedSlug = $request->query('product');
         $selectedMaterial = null;
         if ($selectedSlug) {
@@ -42,6 +49,7 @@ class CalculatorController extends Controller
         return Inertia::render('Calculator/Index', [
             'ceramicMaterials' => $ceramicMaterials,
             'paintMaterials' => $paintMaterials,
+            'masonryMaterials' => $masonryMaterials,
             'selectedMaterial' => $selectedMaterial,
             'setting' => $setting,
         ]);
@@ -95,6 +103,35 @@ class CalculatorController extends Controller
                 (float) $validated['package_volume_liters'],
                 (float) ($validated['waste_percent'] ?? 10),
                 (float) ($validated['price_per_can'] ?? 0)
+            );
+
+            return response()->json(['success' => true, 'data' => $result]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function calculateMasonry(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'length' => 'required|numeric|min:0.1',
+            'height' => 'required|numeric|min:0.1',
+            'opening_area' => 'nullable|numeric|min:0',
+            'waste_percent' => 'nullable|numeric|min:0|max:50',
+            'hebel_thickness_cm' => 'nullable|numeric|in:7.5,10',
+            'mortar_coverage_per_sak' => 'required|numeric|min:0.5',
+            'price_per_sak' => 'nullable|numeric|min:0',
+        ]);
+
+        try {
+            $result = $this->calculationService->calculateMasonry(
+                (float) $validated['length'],
+                (float) $validated['height'],
+                (float) ($validated['opening_area'] ?? 0),
+                (float) ($validated['waste_percent'] ?? 10),
+                (float) ($validated['hebel_thickness_cm'] ?? 10),
+                (float) $validated['mortar_coverage_per_sak'],
+                (float) ($validated['price_per_sak'] ?? 0)
             );
 
             return response()->json(['success' => true, 'data' => $result]);

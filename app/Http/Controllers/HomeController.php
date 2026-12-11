@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Material;
 use App\Models\Setting;
+use App\Models\Testimonial;
 use App\Services\ShippingZoneService;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -68,7 +69,6 @@ class HomeController extends Controller
             ->where('is_active', true)
             ->orderByDesc('calculator_enabled')
             ->latest()
-            ->take(12)
             ->get();
 
         // Sample materials for hero calculator
@@ -80,12 +80,24 @@ class HomeController extends Controller
             ->where('is_active', true)
             ->first();
 
+        $testimonials = Testimonial::where('is_featured', true)
+            ->latest()
+            ->take(6)
+            ->get();
+        $testimonialsCount = Testimonial::where('is_featured', true)->count();
+        $averageRating = $testimonialsCount > 0
+            ? round((float) Testimonial::where('is_featured', true)->avg('rating'), 1)
+            : 5.0;
+
         return Inertia::render('Home', [
             'setting' => $setting,
             'categories' => $categories,
             'featuredMaterials' => $featuredMaterials,
             'totalActiveMaterials' => (int) $categories->sum('materials_count'),
             'shippingConfig' => $this->shippingZoneService->getFrontendConfig(),
+            'testimonials' => $testimonials,
+            'testimonialsCount' => $testimonialsCount,
+            'averageRating' => $averageRating,
             'heroMaterials' => [
                 'ceramic' => $ceramicMaterial,
                 'paint' => $paintMaterial,

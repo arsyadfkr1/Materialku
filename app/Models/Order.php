@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
@@ -27,6 +28,10 @@ class Order extends Model
         'material_total',
         'status',
         'admin_note',
+        'payment_proof_path',
+        'payment_proof_note',
+        'payment_status',
+        'payment_proof_uploaded_at',
     ];
 
     protected $casts = [
@@ -35,6 +40,7 @@ class Order extends Model
         'distance_km' => 'float',
         'shipping_cost' => 'decimal:2',
         'material_total' => 'decimal:2',
+        'payment_proof_uploaded_at' => 'datetime',
     ];
 
     public function items(): HasMany
@@ -45,5 +51,10 @@ class Order extends Model
     public function statusHistories(): HasMany
     {
         return $this->hasMany(OrderStatusHistory::class);
+    }
+
+    public function testimonial(): HasOne
+    {
+        return $this->hasOne(Testimonial::class);
     }
 }

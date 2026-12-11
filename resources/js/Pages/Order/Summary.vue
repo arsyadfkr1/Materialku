@@ -13,7 +13,8 @@ import {
     AlertCircle,
     ArrowLeft,
     Building2,
-    ShieldCheck
+    ShieldCheck,
+    Printer
 } from 'lucide-vue-next';
 
 const props = defineProps({
@@ -25,6 +26,10 @@ const props = defineProps({
 });
 
 const isCopied = ref(false);
+
+const printReceipt = () => {
+    window.print();
+};
 
 const copyOrderText = () => {
     if (props.whatsappMessage) {
@@ -75,11 +80,34 @@ const getStatusBadge = (status) => {
     <PublicLayout :setting="setting">
         <Head :title="`Ringkasan Pesanan #${order?.order_code} - MATERIALKU`" />
 
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <!-- Top Status Alert Box -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 print:py-0 print:px-0">
+            <!-- Top Status Alert Box / Nota RAB -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6 print:border-0 print:shadow-none print:rounded-none print:p-4">
+                <!-- Print-Only Official Kop Toko -->
+                <div class="hidden print:block border-b-2 border-slate-900 pb-4 mb-4">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-primary">MATERIALKU • NOTA ESTIMASI &amp; RAB MATERIAL</p>
+                            <h2 class="font-headline font-extrabold text-xl text-slate-900 mt-0.5">
+                                {{ setting?.store_name || 'TB. Mandiri Sejahtera Abadi' }}
+                            </h2>
+                            <p class="text-xs text-slate-600 mt-0.5">
+                                {{ setting?.store_address || 'Jl. Soekarno-Hatta No. 88, By Pass, Kota Bandar Lampung' }}
+                            </p>
+                            <p class="text-xs text-slate-600">
+                                WhatsApp Resmi: +{{ setting?.store_whatsapp || '6281234567890' }}
+                            </p>
+                        </div>
+                        <div class="text-right text-xs">
+                            <p class="font-bold text-slate-500 uppercase">Kode Pesanan</p>
+                            <p class="font-mono font-extrabold text-base text-slate-900">{{ order?.order_code }}</p>
+                            <p class="text-slate-500 mt-1">Status: <strong class="text-slate-900">{{ order?.status }}</strong></p>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Success Header -->
-                <div class="text-center space-y-3 pb-6 border-b border-slate-100">
+                <div class="text-center space-y-3 pb-6 border-b border-slate-100 print:hidden">
                     <div class="w-16 h-16 bg-emerald-50 text-tertiary-600 rounded-full flex items-center justify-center mx-auto shadow-sm">
                         <CheckCircle2 class="w-10 h-10" />
                     </div>
@@ -92,24 +120,24 @@ const getStatusBadge = (status) => {
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto">
                         Kode unik pesanan Anda: <strong class="text-secondary-900 font-mono text-base px-2 py-0.5 bg-slate-100 rounded-md">{{ order?.order_code }}</strong>.
-                        Silakan lanjutkan konfirmasi ke WhatsApp admin toko.
+                        Silakan lanjutkan konfirmasi ke WhatsApp admin toko atau cetak nota estimasi RAB.
                     </p>
                 </div>
 
-                <!-- WhatsApp Action Buttons Row -->
-                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 text-center space-y-4">
+                <!-- WhatsApp & Print Action Buttons Row -->
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 text-center space-y-4 print:hidden">
                     <h3 class="font-headline font-bold text-sm text-secondary-900">
-                        Langkah Selanjutnya: Buka WhatsApp Toko
+                        Langkah Selanjutnya: Buka WhatsApp Toko atau Cetak Nota
                     </h3>
                     <p class="text-xs text-slate-600 max-w-md mx-auto">
-                        Klik tombol di bawah untuk langsung membuka chat WhatsApp dengan format pesanan yang sudah terisi otomatis.
+                        Klik tombol di bawah untuk langsung membuka chat WhatsApp dengan format pesanan otomatis, salin teks, atau simpan sebagai PDF/Nota RAB.
                     </p>
 
-                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
                         <a
                             :href="whatsappUrl"
                             target="_blank"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-tertiary-600 hover:bg-tertiary-500 text-white font-headline font-bold text-sm rounded-xl shadow-lg shadow-tertiary-600/25 transition transform hover:-translate-y-0.5"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-tertiary-600 hover:bg-tertiary-500 text-white font-headline font-bold text-sm rounded-xl shadow-lg shadow-tertiary-600/25 transition transform hover:-translate-y-0.5"
                         >
                             <MessageSquare class="w-5 h-5" />
                             <span>Lanjutkan ke WhatsApp Toko</span>
@@ -118,11 +146,20 @@ const getStatusBadge = (status) => {
                         <button
                             @click="copyOrderText"
                             type="button"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white hover:bg-slate-100 text-secondary-800 border border-slate-300 font-headline font-bold text-xs rounded-xl transition"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white hover:bg-slate-100 text-secondary-800 border border-slate-300 font-headline font-bold text-xs rounded-xl transition cursor-pointer"
                         >
                             <Check v-if="isCopied" class="w-4 h-4 text-tertiary-600" />
                             <Copy v-else class="w-4 h-4 text-slate-500" />
                             <span>{{ isCopied ? 'Teks Tersalin!' : 'Salin Format Pesanan' }}</span>
+                        </button>
+
+                        <button
+                            @click="printReceipt"
+                            type="button"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-secondary-900 hover:bg-secondary-800 text-white font-headline font-bold text-xs rounded-xl transition shadow-xs cursor-pointer"
+                        >
+                            <Printer class="w-4 h-4" />
+                            <span>Cetak / Simpan PDF (RAB)</span>
                         </button>
                     </div>
 
@@ -168,7 +205,7 @@ const getStatusBadge = (status) => {
                             <h4 class="font-headline font-bold text-sm text-secondary-900 pb-2 border-b border-slate-200">
                                 Rincian Material (Snapshot)
                             </h4>
-                            <div class="space-y-2.5 pt-2 max-h-56 overflow-y-auto pr-1">
+                            <div class="space-y-2.5 pt-2 max-h-56 overflow-y-auto pr-1 print:max-h-none print:overflow-visible">
                                 <div
                                     v-for="(item, idx) in order?.items"
                                     :key="item.id"
@@ -221,8 +258,23 @@ const getStatusBadge = (status) => {
                     </div>
                 </div>
 
+                <!-- Print-Only Signature & Disclaimer -->
+                <div class="hidden print:grid grid-cols-2 gap-8 pt-8 mt-6 border-t border-slate-200 text-xs text-slate-700">
+                    <div>
+                        <p class="font-bold">Catatan Estimasi:</p>
+                        <p class="text-[11px] text-slate-500 mt-1">
+                            Dokumen ini merupakan nota estimasi belanja material (RAB) dari sistem MATERIALKU. Harga dan jadwal armada dikonfirmasi resmi oleh admin toko.
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold">{{ setting?.store_name || 'TB. Mandiri Sejahtera Abadi' }}</p>
+                        <div class="h-14"></div>
+                        <p class="text-[11px] text-slate-500 border-t border-slate-300 inline-block pt-1 px-6">Admin Operasional Toko</p>
+                    </div>
+                </div>
+
                 <!-- Back to Home Button -->
-                <div class="pt-4 flex justify-between items-center text-xs">
+                <div class="pt-4 flex justify-between items-center text-xs print:hidden">
                     <Link :href="route('home')" class="text-slate-600 hover:text-primary font-bold flex items-center gap-1.5 transition">
                         <ArrowLeft class="w-4 h-4" />
                         <span>Kembali ke Beranda</span>

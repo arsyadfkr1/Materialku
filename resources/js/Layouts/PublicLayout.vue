@@ -134,7 +134,7 @@ if (typeof window !== 'undefined') {
 </script>
 
 <template>
-    <div class="min-h-screen flex flex-col bg-[#F8FAFC] text-secondary-800 font-sans selection:bg-primary-100 selection:text-primary-800">
+    <div class="min-h-screen flex flex-col bg-[#F8FAFC] print:bg-white text-secondary-800 font-sans selection:bg-primary-100 selection:text-primary-800">
         <!-- Toast Notification -->
         <transition
             enter-active-class="transform ease-out duration-300 transition"
@@ -146,7 +146,7 @@ if (typeof window !== 'undefined') {
         >
             <div
                 v-if="showToast"
-                class="fixed bottom-5 right-5 z-50 flex items-center gap-3 bg-secondary-900 text-white px-5 py-3.5 rounded-xl shadow-xl border border-secondary-700 max-w-md"
+                class="fixed bottom-20 right-5 z-50 flex items-center gap-3 bg-secondary-900 text-white px-5 py-3.5 rounded-xl shadow-xl border border-secondary-700 max-w-md"
             >
                 <CheckCircle2 class="w-5 h-5 text-tertiary-500 shrink-0" />
                 <span class="text-sm font-medium">{{ toastMessage }}</span>
@@ -154,7 +154,7 @@ if (typeof window !== 'undefined') {
         </transition>
 
         <!-- Main Header -->
-        <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
+        <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 print:hidden">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between h-[72px] gap-4">
                     <!-- Brand Logo -->
@@ -293,17 +293,15 @@ if (typeof window !== 'undefined') {
                             :href="route('cart.index')"
                             class="relative flex items-center gap-2.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200/80 text-secondary-900 rounded-xl transition border border-slate-200 font-medium"
                         >
-                            <div class="relative">
-                                <ShoppingCart class="w-4 h-4 text-secondary-800" />
-                                <span
-                                    v-if="cart.totalCount > 0"
-                                    class="absolute -top-2 -right-2 bg-primary text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center tabular-nums"
-                                >
-                                    {{ cart.totalCount }}
-                                </span>
-                            </div>
+                            <ShoppingCart class="w-4 h-4 text-secondary-800 shrink-0" />
                             <span class="hidden sm:inline text-xs font-bold text-secondary-900 tabular-nums">
                                 {{ formatRupiah(cart.totalPrice) }}
+                            </span>
+                            <span
+                                v-if="cart.totalCount > 0"
+                                class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 bg-primary text-white text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums ring-2 ring-white shadow-xs"
+                            >
+                                {{ cart.totalCount }}
                             </span>
                         </Link>
 
@@ -330,8 +328,8 @@ if (typeof window !== 'undefined') {
                 </div>
 
                 <!-- Sub Navigation Bar -->
-                <nav class="hidden md:flex items-center justify-between py-2.5 text-xs font-semibold border-t border-slate-100">
-                    <div class="flex items-center gap-7">
+                <nav class="hidden md:flex items-center py-2.5 text-xs font-semibold border-t border-slate-100">
+                    <div class="flex items-center gap-6 lg:gap-8">
                         <Link
                             :href="route('home')"
                             :class="route().current('home') ? 'text-primary font-bold' : 'text-slate-600 hover:text-secondary-900 transition'"
@@ -342,7 +340,7 @@ if (typeof window !== 'undefined') {
                             :href="route('catalog.index')"
                             :class="route().current('catalog.*') ? 'text-primary font-bold' : 'text-slate-600 hover:text-secondary-900 transition'"
                         >
-                            Katalog Material
+                            Katalog
                         </Link>
                         <Link
                             :href="route('calculator.index')"
@@ -354,29 +352,27 @@ if (typeof window !== 'undefined') {
                             :href="route().current('home') ? '#cara-pesan' : route('home') + '#cara-pesan'"
                             class="text-slate-600 hover:text-secondary-900 transition"
                         >
-                            Cara Pemesanan
+                            Cara Pesan
                         </a>
                         <Link
                             :href="route('shipping.info')"
                             :class="route().current('shipping.info') ? 'text-primary font-bold' : 'text-slate-600 hover:text-secondary-900 transition'"
                         >
-                            Pengiriman &amp; Tarif Per Km
+                            Pengiriman
                         </Link>
                         <Link
                             :href="route('contact.index')"
                             :class="route().current('contact.index') ? 'text-primary font-bold' : 'text-slate-600 hover:text-secondary-900 transition'"
                         >
-                            Peta GIS &amp; Hubungi Toko
+                            Peta &amp; Kontak
+                        </Link>
+                        <Link
+                            :href="route('order.track')"
+                            :class="route().current('order.track') ? 'text-primary font-bold' : 'text-slate-600 hover:text-secondary-900 transition'"
+                        >
+                            Lacak Pesanan
                         </Link>
                     </div>
-
-                    <Link
-                        :href="route('calculator.index')"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-primary bg-primary-50 rounded-lg hover:bg-primary-100 transition border border-primary/20"
-                    >
-                        <Calculator class="w-3.5 h-3.5" />
-                        <span>Hitung Kebutuhan Proyek</span>
-                    </Link>
                 </nav>
             </div>
 
@@ -447,6 +443,7 @@ if (typeof window !== 'undefined') {
                     <a :href="route().current('home') ? '#cara-pesan' : route('home') + '#cara-pesan'" class="py-2 text-slate-700 hover:text-primary">Cara Pemesanan</a>
                     <Link :href="route('shipping.info')" class="py-2 text-slate-700 hover:text-primary">Informasi Pengiriman</Link>
                     <Link :href="route('contact.index')" :class="route().current('contact.index') ? 'py-2 text-primary font-bold' : 'py-2 text-slate-700 hover:text-primary'">Hubungi Toko</Link>
+                    <Link :href="route('order.track')" :class="route().current('order.track') ? 'py-2 text-primary font-bold' : 'py-2 text-slate-700 hover:text-primary'">Lacak Pesanan</Link>
                     <Link :href="route('login')" class="py-2 text-primary font-bold">Masuk Admin Toko</Link>
                 </div>
             </div>
@@ -458,7 +455,7 @@ if (typeof window !== 'undefined') {
         </main>
 
         <!-- Clean Navigation & Legal Footer (Informasi toko ditempatkan di bagian atas Beranda) -->
-        <footer class="bg-secondary-950 text-slate-400 border-t border-secondary-800 pt-12 pb-10 mt-16">
+        <footer class="bg-secondary-950 text-slate-400 border-t border-secondary-800 pt-12 pb-10 mt-16 print:hidden">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10">
                     <!-- Brand Summary -->
@@ -494,6 +491,7 @@ if (typeof window !== 'undefined') {
                             <li><a :href="route('home') + '#cara-pesan'" class="hover:text-white transition">Cara Pemesanan Tamu</a></li>
                             <li><Link :href="route('shipping.info')" class="hover:text-white transition">Zonasi Pengiriman Per Km &amp; Batas Layanan</Link></li>
                             <li><Link :href="route('contact.index')" class="hover:text-white transition">Peta GIS &amp; Halaman Hubungi Toko</Link></li>
+                            <li><Link :href="route('order.track')" class="hover:text-white transition">Lacak Status Pesanan</Link></li>
                         </ul>
                     </div>
                 </div>
@@ -509,5 +507,33 @@ if (typeof window !== 'undefined') {
                 </div>
             </div>
         </footer>
+
+        <!-- Floating WhatsApp Consultation Button -->
+        <a
+            :href="`https://wa.me/${setting?.store_whatsapp || '6281234567890'}?text=${encodeURIComponent('Halo Admin ' + (setting?.store_name || 'TB. Mandiri Sejahtera Abadi') + ', saya ingin bertanya mengenai stok material dan pengiriman.')}`"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Tanya Admin via WhatsApp"
+            title="Chat Admin Toko via WhatsApp"
+            class="fixed bottom-5 right-5 z-40 print:hidden inline-flex items-center gap-2.5 group"
+        >
+            <span class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-full bg-white text-secondary-900 text-xs font-bold shadow-lg border border-slate-200/90 group-hover:border-[#25D366]/60 transition">
+                Tanya Admin
+            </span>
+            <span class="w-[52px] h-[52px] rounded-full bg-gradient-to-br from-[#25D366] to-[#1EBE5D] flex items-center justify-center shadow-lg shadow-[#25D366]/35 group-hover:scale-105 transition-transform">
+                <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                    <path
+                        fill="#FFFFFF"
+                        fill-rule="evenodd"
+                        clip-rule="evenodd"
+                        d="M24 7C14.611 7 7 14.611 7 24c0 3.047.801 5.908 2.203 8.382L7 41l8.818-2.164A16.92 16.92 0 0 0 24 41c9.389 0 17-7.611 17-17S33.389 7 24 7zm0 3.2c7.621 0 13.8 6.179 13.8 13.8S31.621 37.8 24 37.8c-2.502 0-4.849-.666-6.872-1.83l-.494-.284-5.233 1.284 1.307-5.098-.321-.51A13.73 13.73 0 0 1 10.2 24c0-7.621 6.179-13.8 13.8-13.8z"
+                    />
+                    <path
+                        fill="#FFFFFF"
+                        d="M31.67 27.625c-.422-.211-2.496-1.232-2.883-1.372-.387-.141-.668-.211-.95.211-.281.422-1.09 1.372-1.336 1.653-.246.282-.492.317-.914.106-.422-.211-1.781-.657-3.393-2.094-1.254-1.119-2.101-2.501-2.347-2.923-.246-.422-.026-.65.185-.86.19-.189.422-.493.633-.739.211-.246.281-.422.422-.704.141-.281.07-.528-.035-.739-.106-.211-.95-2.288-1.302-3.133-.343-.822-.691-.711-.95-.724l-.809-.014c-.281 0-.739.106-1.126.528-.387.422-1.477 1.443-1.477 3.519s1.513 4.082 1.724 4.364c.211.281 2.977 4.546 7.212 6.375 1.007.435 1.793.695 2.406.889 1.011.321 1.931.276 2.658.167.811-.121 2.496-1.02 2.848-2.006.352-.985.352-1.83.246-2.006-.106-.176-.387-.281-.809-.492z"
+                    />
+                </svg>
+            </span>
+        </a>
     </div>
 </template>

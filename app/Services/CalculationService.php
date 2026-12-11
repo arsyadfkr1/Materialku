@@ -104,4 +104,58 @@ class CalculationService
             'estimated_cost' => $estimatedCost,
         ];
     }
+
+    /**
+     * Hitung estimasi kebutuhan bata ringan (hebel) dan semen/mortar pasangan dinding.
+     */
+    public function calculateMasonry(
+        float $length,
+        float $height,
+        float $openingArea,
+        float $wastePercent,
+        float $hebelThicknessCm = 10,
+        float $mortarCoveragePerSak = 10,
+        float $pricePerSak = 0
+    ): array {
+        if ($length <= 0 || $height <= 0 || $mortarCoveragePerSak <= 0) {
+            throw new \InvalidArgumentException('Dimensi dinding dan daya sebar mortar harus bernilai positif.');
+        }
+
+        $grossArea = $length * $height;
+        if ($openingArea < 0 || $openingArea >= $grossArea) {
+            throw new \InvalidArgumentException('Luas bukaan tidak boleh negatif dan harus lebih kecil dari luas dinding.');
+        }
+
+        $netArea = $grossArea - $openingArea;
+        $wasteRatio = max(0, $wastePercent) / 100;
+        $requiredArea = $netArea * (1 + $wasteRatio);
+
+        // Standar ukuran hebel 60 x 20 cm = 0.12 m2/pcs (~8.33 pcs per m2)
+        $hebelPcs = (int) ceil($requiredArea * 8.33);
+        $pcsPerCubicMeter = $hebelThicknessCm <= 7.5 ? 111 : 83;
+        $hebelM3 = round($hebelPcs / $pcsPerCubicMeter, 2);
+
+        $mortarSacks = (int) ceil($requiredArea / $mortarCoveragePerSak);
+        $estimatedCost = $mortarSacks * $pricePerSak;
+
+        return [
+            'type' => 'masonry',
+            'length' => round($length, 2),
+            'height' => round($height, 2),
+            'gross_area' => round($grossArea, 2),
+            'opening_area' => round($openingArea, 2),
+            'net_area' => round($netArea, 2),
+            'waste_percent' => $wastePercent,
+            'waste_ratio' => $wasteRatio,
+            'required_area' => round($requiredArea, 2),
+            'hebel_thickness_cm' => $hebelThicknessCm,
+            'hebel_pcs' => $hebelPcs,
+            'hebel_m3' => $hebelM3,
+            'mortar_coverage_per_sak' => round($mortarCoveragePerSak, 2),
+            'quantity' => $mortarSacks,
+            'unit' => 'sak',
+            'unit_price' => $pricePerSak,
+            'estimated_cost' => $estimatedCost,
+        ];
+    }
 }

@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import GisZoneMap from '@/Components/GisZoneMap.vue';
@@ -85,10 +85,10 @@ function waLink(message = '') {
     return `https://wa.me/${number}?text=${encoded}`;
 }
 
-const operasionalHours = [
-    { day: 'Senin – Sabtu', hours: '07.30 – 17.00 WIB', open: true },
-    { day: 'Minggu', hours: '08.00 – 14.00 WIB', open: true },
-];
+const operasionalHours = computed(() => [
+    { day: 'Senin – Sabtu', hours: props.setting?.weekday_hours || '07.30 – 17.00 WIB', open: true },
+    { day: 'Minggu', hours: props.setting?.sunday_hours || '08.00 – 14.00 WIB', open: true },
+]);
 </script>
 
 <template>
@@ -182,6 +182,12 @@ const operasionalHours = [
                                 </span>
                             </li>
                         </ul>
+                        <p
+                            v-if="setting?.holiday_note"
+                            class="mt-3 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl"
+                        >
+                            ℹ️ {{ setting.holiday_note }}
+                        </p>
                     </div>
                 </div>
 
